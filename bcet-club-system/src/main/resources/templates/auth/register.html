@@ -94,16 +94,28 @@
 
                             <div class="col-md-6">
                                 <label for="password" class="form-label">Password</label>
-                                <input type="password" id="password" th:field="*{password}" class="form-control"
-                                       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
-                                <div class="invalid-feedback" th:errors="*{password}"></div>
+                                <div class="input-group">
+                                    <input type="password" id="password" th:field="*{password}" class="form-control"
+                                           th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                                    <button type="button" class="btn btn-outline-secondary"
+                                            onclick="togglePassword('password', this)" aria-label="Show or hide password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <div class="invalid-feedback" th:errors="*{password}"></div>
+                                </div>
                             </div>
 
                             <div class="col-md-6">
                                 <label for="confirmPassword" class="form-label">Confirm Password</label>
-                                <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="form-control"
-                                       th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'">
-                                <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                                <div class="input-group">
+                                    <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="form-control"
+                                           th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'">
+                                    <button type="button" class="btn btn-outline-secondary"
+                                            onclick="togglePassword('confirmPassword', this)" aria-label="Show or hide confirm password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                                </div>
                             </div>
                         </div>
 
@@ -124,6 +136,20 @@
 </main>
 
 <script>
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('bi-eye');
+            icon.classList.add('bi-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('bi-eye-slash');
+            icon.classList.add('bi-eye');
+        }
+    }
+
     function setRegisterRole(role) {
         const accountType = document.getElementById('accountType');
         const btnStudent = document.getElementById('btnRegStudent');
