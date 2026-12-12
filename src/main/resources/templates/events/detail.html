@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${event.name})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="mb-3">
+        <a th:href="@{/events}" class="text-decoration-none">
+            <i class="bi bi-arrow-left me-1"></i>Back to Events
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card p-4">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="badge bg-info text-dark" th:text="${event.category.displayName}">Category</span>
+                        <span class="badge"
+                              th:classappend="${event.status.name() == 'UPCOMING'} ? 'bg-success' :
+                                              (${event.status.name() == 'ONGOING'} ? 'bg-primary' :
+                                              (${event.status.name() == 'COMPLETED'} ? 'bg-secondary' : 'bg-danger'))"
+                              th:text="${event.status.displayName}">Status</span>
+                    </div>
+
+                    <h2 class="fw-bold mb-3" th:text="${event.name}">Event Name</h2>
+                    <p class="lead text-muted" th:text="${event.description}">Event Description</p>
+
+                    <hr class="my-4">
+                    <h5 class="fw-semibold mb-3">Schedule &amp; Logistics</h5>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="p-3 bg-light rounded">
+                                <div class="small text-muted">Date</div>
+                                <div class="fw-semibold" th:text="${#temporals.format(event.date, 'EEEE, dd MMM yyyy')}"></div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 bg-light rounded">
+                                <div class="small text-muted">Time &amp; Duration</div>
+                                <div class="fw-semibold">
+                                    <span th:text="${#temporals.format(event.startTime, 'HH:mm')}"></span> -
+                                    <span th:text="${#temporals.format(event.endTime, 'HH:mm')}"></span>
+                                    (<span th:text="${event.durationHours}"></span> hrs)
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 bg-light rounded">
+                                <div class="small text-muted">Location</div>
+                                <div class="fw-semibold" th:text="${event.location}">Location</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 bg-light rounded">
+                                <div class="small text-muted">Assigned Coordinator</div>
+                                <div class="fw-semibold" th:text="${event.coordinatorName}">Coordinator</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card p-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Participation Status</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Max Capacity</span>
+                        <strong th:text="${event.maxCapacity}">0</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Registered</span>
+                        <strong th:text="${event.registeredCount}">0</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Available Slots</span>
+                        <strong class="text-success" th:text="${event.availableSlots}">0</strong>
+                    </div>
+
+                    <div class="progress mb-4" style="height: 10px;">
+                        <div class="progress-bar bg-success" role="progressbar"
+                             th:style="'width:' + (${event.maxCapacity > 0} ? (${event.registeredCount} * 100 / ${event.maxCapacity}) : 0) + '%'">
+                        </div>
+                    </div>
+
+                    <div sec:authorize="isAnonymous()">
+                        <a th:href="@{/login}" class="btn btn-primary w-100">Sign in to Register</a>
+                    </div>
+                    <div sec:authorize="hasRole('VOLUNTEER')">
+                        <!-- Already registered -->
+                        <div th:if="${volunteerRegistration != null}">
+                            <div class="alert mb-3"
+                                 th:classappend="${volunteerRegistration.status.name() == 'APPROVED'} ? 'alert-success' :
+                                                 (${volunteerRegistration.status.name() == 'PENDING'} ? 'alert-warning' :
+                                                 (${volunteerRegistration.status.name() == 'REJECTED'} ? 'alert-danger' : 'alert-secondary'))">
+                                <strong>Registration Status:</strong>
+                                <span th:text="${volunteerRegistration.status.displayName}">Status</span>
+                            </div>
+
+                            <form th:if="${volunteerRegistration.cancellable}"
+                                  th:action="@{/volunteer/registrations/{id}/cancel(id=${volunteerRegistration.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Cancel your registration for this event?');">
+                                <input type="hidden" name="eventId" th:value="${event.id}">
+                                <button type="submit" class="btn btn-outline-danger w-100">
+                                    Cancel Registration
+                                </button>
+                            </form>
+
+                            <form th:if="${volunteerRegistration.status.name() == 'CANCELLED' and event.registrable}"
+                                  th:action="@{/volunteer/events/{id}/register(id=${event.id})}"
+                                  method="post">
+                                <button type="submit" class="btn btn-success w-100">
+                                    Register Again
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Not yet registered -->
+                        <div th:if="${volunteerRegistration == null}">
+                            <form th:if="${event.registrable}"
+                                  th:action="@{/volunteer/events/{id}/register(id=${event.id})}"
+                                  method="post">
+                                <button type="submit" class="btn btn-success w-100 btn-lg">
+                                    <i class="bi bi-check2-circle me-1"></i>Register for Event
+                                </button>
+                            </form>
+                            <div th:if="${!event.registrable}" class="alert alert-secondary small mb-0">
+                                Registration is closed (event is full, past, or no longer upcoming).
+                            </div>
+                        </div>
+                    </div>
+                    <div sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{/admin/events/{id}/edit(id=${event.id})}" class="btn btn-outline-primary w-100">
+                            Edit Event (Admin)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

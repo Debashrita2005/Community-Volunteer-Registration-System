@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Coordinator Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Coordinator Dashboard</h2>
+        <p class="text-muted mb-0">Manage events assigned to you, update progress status, and mark volunteer attendance.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card p-3">
+                <div class="card-body">
+                    <div class="text-muted small">Upcoming Assigned Events</div>
+                    <div class="fs-3 fw-bold text-success" th:text="${upcomingCount}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <div class="card-body">
+                    <div class="text-muted small">Ongoing Events</div>
+                    <div class="fs-3 fw-bold text-primary" th:text="${ongoingCount}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <div class="card-body">
+                    <div class="text-muted small">Completed Events</div>
+                    <div class="fs-3 fw-bold text-secondary" th:text="${completedCount}">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-white fw-bold py-3">My Assigned Events</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Event</th>
+                    <th>Category</th>
+                    <th>Date &amp; Time</th>
+                    <th>Registrations</th>
+                    <th>Status</th>
+                    <th class="text-end">Manage</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(assignedEvents)}">
+                    <td colspan="6" class="text-center py-4 text-muted">
+                        No events are currently assigned to you.
+                    </td>
+                </tr>
+                <tr th:each="ev : ${assignedEvents}">
+                    <td>
+                        <div class="fw-semibold" th:text="${ev.name}"></div>
+                        <small class="text-muted" th:text="${ev.location}"></small>
+                    </td>
+                    <td th:text="${ev.category.displayName}"></td>
+                    <td>
+                        <div th:text="${#temporals.format(ev.date, 'dd MMM yyyy')}"></div>
+                        <small class="text-muted">
+                            <span th:text="${#temporals.format(ev.startTime, 'HH:mm')}"></span> -
+                            <span th:text="${#temporals.format(ev.endTime, 'HH:mm')}"></span>
+                        </small>
+                    </td>
+                    <td>
+                        <span th:text="${ev.registeredCount}">0</span> / <span th:text="${ev.maxCapacity}">0</span>
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${ev.status.name() == 'UPCOMING'} ? 'bg-success' :
+                                              (${ev.status.name() == 'ONGOING'} ? 'bg-primary' :
+                                              (${ev.status.name() == 'COMPLETED'} ? 'bg-secondary' : 'bg-danger'))"
+                              th:text="${ev.status.displayName}"></span>
+                    </td>
+                    <td class="text-end">
+                        <a th:href="@{/coordinator/events/{id}(id=${ev.id})}" class="btn btn-sm btn-primary">
+                            Manage &amp; Attendance
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

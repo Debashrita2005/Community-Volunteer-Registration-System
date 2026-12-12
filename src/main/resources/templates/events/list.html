@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Browse Events')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Community Events</h2>
+            <p class="text-muted mb-0">Search and filter upcoming and past volunteering opportunities.</p>
+        </div>
+    </div>
+
+    <!-- Search & Filter Form -->
+    <div class="card p-3 mb-4">
+        <form th:action="@{/events}" th:object="${criteria}" method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="keyword" class="form-label small fw-semibold">Keyword</label>
+                <input type="text" id="keyword" th:field="*{keyword}" class="form-control"
+                       placeholder="Title, description, place...">
+            </div>
+
+            <div class="col-md-2">
+                <label for="category" class="form-label small fw-semibold">Category</label>
+                <select id="category" th:field="*{category}" class="form-select">
+                    <option value="">All Categories</option>
+                    <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}"></option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label for="location" class="form-label small fw-semibold">Location</label>
+                <input type="text" id="location" th:field="*{location}" class="form-control" placeholder="City or venue">
+            </div>
+
+            <div class="col-md-2">
+                <label for="fromDate" class="form-label small fw-semibold">From Date</label>
+                <input type="date" id="fromDate" th:field="*{fromDate}" class="form-control">
+            </div>
+
+            <div class="col-md-2">
+                <label for="toDate" class="form-label small fw-semibold">To Date</label>
+                <input type="date" id="toDate" th:field="*{toDate}" class="form-control">
+            </div>
+
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-primary">Filter</button>
+            </div>
+
+            <div class="col-12 d-flex flex-wrap justify-content-between align-items-center pt-1">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="availableOnly" th:field="*{availableOnly}">
+                    <label class="form-check-label small" for="availableOnly">
+                        Show only open events with available slots
+                    </label>
+                </div>
+                <a th:href="@{/events}" class="small text-decoration-none">Reset filters</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${eventPage.empty}" class="card p-5 text-center">
+        <i class="bi bi-calendar-x display-4 text-muted mb-3"></i>
+        <h5>No events match your filters</h5>
+        <p class="text-muted mb-3">Try broadening your search criteria or clearing date filters.</p>
+        <div>
+            <a th:href="@{/events}" class="btn btn-outline-primary">Show All Events</a>
+        </div>
+    </div>
+
+    <!-- Event Cards -->
+    <div class="row g-4" th:if="${!eventPage.empty}">
+        <div class="col-md-6 col-lg-4" th:each="ev : ${eventPage.content}">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-info text-dark" th:text="${ev.category.displayName}">Category</span>
+                        <span class="badge"
+                              th:classappend="${ev.status.name() == 'UPCOMING'} ? 'bg-success' :
+                                              (${ev.status.name() == 'ONGOING'} ? 'bg-primary' :
+                                              (${ev.status.name() == 'COMPLETED'} ? 'bg-secondary' : 'bg-danger'))"
+                              th:text="${ev.status.displayName}">Status</span>
+                    </div>
+
+                    <h5 class="card-title fw-bold" th:text="${ev.name}">Event Title</h5>
+                    <p class="card-text text-muted small flex-grow-1"
+                       th:text="${#strings.abbreviate(ev.description, 120)}">Description</p>
+
+                    <ul class="list-unstyled small text-muted mb-3">
+                        <li class="mb-1">
+                            <i class="bi bi-calendar3 me-2 text-primary"></i>
+                            <span th:text="${#temporals.format(ev.date, 'dd MMM yyyy')}"></span>
+                            (<span th:text="${#temporals.format(ev.startTime, 'HH:mm')}"></span> -
+                            <span th:text="${#temporals.format(ev.endTime, 'HH:mm')}"></span>)
+                        </li>
+                        <li class="mb-1">
+                            <i class="bi bi-geo-alt me-2 text-danger"></i>
+                            <span th:text="${ev.location}">Location</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-people me-2 text-success"></i>
+                            <strong th:text="${ev.availableSlots}">0</strong> of
+                            <span th:text="${ev.maxCapacity}">0</span> slots available
+                        </li>
+                    </ul>
+
+                    <a th:href="@{/events/{id}(id=${ev.id})}" class="btn btn-outline-primary w-100">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav th:if="${eventPage.totalPages > 1}" aria-label="Events pagination" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${eventPage.first} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/events(page=${eventPage.number - 1}, keyword=${criteria.keyword}, category=${criteria.category}, location=${criteria.location}, fromDate=${criteria.fromDate}, toDate=${criteria.toDate}, availableOnly=${criteria.availableOnly})}">
+                    Previous
+                </a>
+            </li>
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(0, eventPage.totalPages - 1)}"
+                th:classappend="${i == eventPage.number} ? 'active'">
+                <a class="page-link"
+                   th:text="${i + 1}"
+                   th:href="@{/events(page=${i}, keyword=${criteria.keyword}, category=${criteria.category}, location=${criteria.location}, fromDate=${criteria.fromDate}, toDate=${criteria.toDate}, availableOnly=${criteria.availableOnly})}">
+                </a>
+            </li>
+            <li class="page-item" th:classappend="${eventPage.last} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/events(page=${eventPage.number + 1}, keyword=${criteria.keyword}, category=${criteria.category}, location=${criteria.location}, fromDate=${criteria.fromDate}, toDate=${criteria.toDate}, availableOnly=${criteria.availableOnly})}">
+                    Next
+                </a>
+            </li>
+        </ul>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

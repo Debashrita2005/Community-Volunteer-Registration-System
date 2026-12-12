@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Certificate Preview')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a th:href="@{/volunteer/certificates}" class="text-decoration-none">
+            <i class="bi bi-arrow-left me-1"></i>Back to Certificates
+        </a>
+        <div class="d-flex gap-2">
+            <a th:href="@{/volunteer/certificates/{id}/download(id=${certificate.id}, inline=true)}"
+               target="_blank" class="btn btn-outline-primary btn-sm">
+                Open PDF in Tab
+            </a>
+            <a th:href="@{/volunteer/certificates/{id}/download(id=${certificate.id})}"
+               class="btn btn-success btn-sm">
+                <i class="bi bi-download me-1"></i>Download PDF
+            </a>
+        </div>
+    </div>
+
+    <div class="card p-5 text-center border border-3 border-success shadow">
+        <div class="text-uppercase text-success fw-bold small mb-2">Community Volunteer Registration System</div>
+        <h1 class="display-6 fw-bold mb-3">Certificate of Appreciation</h1>
+        <p class="text-muted mb-2">This certificate is proudly presented to</p>
+        <h2 class="fw-bold text-primary mb-3" th:text="${certificate.volunteerName}">Volunteer Name</h2>
+        <p class="mb-2">for outstanding community service and active participation in</p>
+        <h4 class="fw-bold text-success mb-3" th:text="${certificate.eventName}">Event Name</h4>
+        <p class="text-muted mb-4">
+            <span th:text="${certificate.eventCategory.displayName}"></span> &middot;
+            <span th:text="${certificate.location}"></span> &middot;
+            <span th:text="${#temporals.format(certificate.eventDate, 'dd MMMM yyyy')}"></span> &middot;
+            <strong th:text="${#numbers.formatDecimal(certificate.hours, 1, 1)} + ' Verified Hours'"></strong>
+        </p>
+        <hr class="w-50 mx-auto my-3">
+        <p class="small text-muted mb-0">
+            Certificate No: <strong th:text="${certificate.certificateNumber}"></strong> &nbsp;|&nbsp;
+            Issued: <span th:text="${#temporals.format(certificate.issuedDate, 'dd MMMM yyyy')}"></span>
+        </p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

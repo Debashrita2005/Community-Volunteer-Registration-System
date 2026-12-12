@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Admin Dashboard</h2>
+            <p class="text-muted mb-0">Platform overview, participation analytics, and quick actions.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/admin/events/new}" class="btn btn-success btn-sm">
+                <i class="bi bi-plus-lg me-1"></i>New Event
+            </a>
+            <a th:href="@{/admin/registrations(status='PENDING')}" class="btn btn-warning btn-sm">
+                Pending Approvals (<span th:text="${stats.pendingRegistrations}">0</span>)
+            </a>
+            <a th:href="@{/admin/reports}" class="btn btn-outline-primary btn-sm">Reports &amp; CSV</a>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card p-3">
+                <div class="card-body">
+                    <div class="small text-muted">Volunteers (Active / Total)</div>
+                    <div class="fs-3 fw-bold text-primary">
+                        <span th:text="${stats.activeVolunteers}">0</span> /
+                        <span class="fs-5 text-muted" th:text="${stats.totalVolunteers}">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card p-3">
+                <div class="card-body">
+                    <div class="small text-muted">Events (Completed / Total)</div>
+                    <div class="fs-3 fw-bold text-success">
+                        <span th:text="${stats.completedEvents}">0</span> /
+                        <span class="fs-5 text-muted" th:text="${stats.totalEvents}">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card p-3">
+                <div class="card-body">
+                    <div class="small text-muted">Total Registrations</div>
+                    <div class="fs-3 fw-bold text-info" th:text="${stats.totalRegistrations}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card p-3">
+                <div class="card-body">
+                    <div class="small text-muted">Verified Volunteering Hours</div>
+                    <div class="fs-3 fw-bold text-dark"
+                         th:text="${#numbers.formatDecimal(stats.totalHoursLogged, 1, 1)} + ' hrs'">0.0 hrs</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Analytics -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-3">Registrations by Event Category</h5>
+                <canvas id="categoryChart" height="220"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-3">Monthly Participation Trend</h5>
+                <canvas id="monthlyChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Registrations -->
+    <div class="card">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+            <span class="fw-bold">Recent Registrations</span>
+            <a th:href="@{/admin/registrations}" class="small text-decoration-none">View all registrations</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Volunteer</th>
+                    <th>Event</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(stats.recentRegistrations)}">
+                    <td colspan="4" class="text-center py-3 text-muted">No registrations yet.</td>
+                </tr>
+                <tr th:each="reg : ${stats.recentRegistrations}">
+                    <td>
+                        <div class="fw-semibold" th:text="${reg.volunteerName}"></div>
+                        <small class="text-muted" th:text="${reg.volunteerEmail}"></small>
+                    </td>
+                    <td th:text="${reg.eventName}"></td>
+                    <td th:text="${#temporals.format(reg.eventDate, 'dd MMM yyyy')}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${reg.status.name() == 'APPROVED'} ? 'bg-success' :
+                                              (${reg.status.name() == 'PENDING'} ? 'bg-warning text-dark' :
+                                              (${reg.status.name() == 'REJECTED'} ? 'bg-danger' : 'bg-secondary'))"
+                              th:text="${reg.status.displayName}"></span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    const categoryLabels = /*[[${stats.categoryLabels}]]*/ [];
+    const categoryCounts = /*[[${stats.categoryRegistrationCounts}]]*/ [];
+    const monthlyLabels = /*[[${stats.monthlyLabels}]]*/ [];
+    const monthlyCounts = /*[[${stats.monthlyParticipationCounts}]]*/ [];
+
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: {
+            labels: categoryLabels,
+            datasets: [{
+                label: 'Registrations',
+                data: categoryCounts,
+                backgroundColor: ['#198754', '#dc3545', '#0dcaf0', '#ffc107', '#6c757d']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'line',
+        data: {
+            labels: monthlyLabels,
+            datasets: [{
+                label: 'Active Participations',
+                data: monthlyCounts,
+                borderColor: '#0d6efd',
+                backgroundColor: 'rgba(13, 110, 253, 0.15)',
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+</script>
+</body>
+</html>

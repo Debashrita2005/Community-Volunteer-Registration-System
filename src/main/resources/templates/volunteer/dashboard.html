@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Volunteer Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Welcome, <span th:text="${dashboard.volunteerName}">Volunteer</span></h2>
+            <p class="text-muted mb-0">Track your upcoming events, completed activities, and volunteering hours.</p>
+        </div>
+        <a th:href="@{/events}" class="btn btn-success">
+            <i class="bi bi-search me-1"></i>Find More Events
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card p-3">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small">Total Volunteering Hours</div>
+                        <div class="fs-3 fw-bold text-primary"
+                             th:text="${#numbers.formatDecimal(dashboard.totalHours, 1, 1)} + ' hrs'">0.0 hrs</div>
+                    </div>
+                    <i class="bi bi-clock-history display-6 text-primary opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small">Active Upcoming Events</div>
+                        <div class="fs-3 fw-bold text-success" th:text="${dashboard.upcomingCount}">0</div>
+                    </div>
+                    <i class="bi bi-calendar-check display-6 text-success opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small">Completed Activities</div>
+                        <div class="fs-3 fw-bold text-info" th:text="${dashboard.completedCount}">0</div>
+                    </div>
+                    <i class="bi bi-award display-6 text-info opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Profile Summary -->
+        <div class="col-lg-4">
+            <div class="card p-3 h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-person-badge me-2 text-primary"></i>Profile Summary</h5>
+                    <p class="mb-2"><strong>Name:</strong> <span th:text="${dashboard.volunteerName}"></span></p>
+                    <p class="mb-2"><strong>Email:</strong> <span th:text="${dashboard.volunteerEmail}"></span></p>
+                    <p class="mb-2"><strong>Phone:</strong> <span th:text="${dashboard.volunteerPhone}"></span></p>
+                    <p class="mb-2"><strong>Address:</strong> <span th:text="${dashboard.volunteerAddress}"></span></p>
+                    <p class="mb-3 small text-muted">
+                        Member since <span th:text="${#temporals.format(dashboard.memberSince, 'dd MMM yyyy')}"></span>
+                    </p>
+                    <a th:href="@{/profile}" class="btn btn-outline-primary btn-sm">Edit Profile &amp; Password</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Registered Events -->
+        <div class="col-lg-8">
+            <div class="card p-3 h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-calendar-event me-2 text-success"></i>Upcoming Registered Events</h5>
+
+                    <div th:if="${#lists.isEmpty(dashboard.upcomingRegistrations)}" class="text-muted py-3">
+                        You have no upcoming event registrations.
+                        <a th:href="@{/events}">Browse upcoming events</a> to get started!
+                    </div>
+
+                    <div class="table-responsive" th:if="${!#lists.isEmpty(dashboard.upcomingRegistrations)}">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Event</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="reg : ${dashboard.upcomingRegistrations}">
+                                <td>
+                                    <a th:href="@{/events/{id}(id=${reg.eventId})}" class="fw-semibold text-decoration-none"
+                                       th:text="${reg.eventName}"></a>
+                                    <div class="small text-muted" th:text="${reg.location}"></div>
+                                </td>
+                                <td>
+                                    <span th:text="${#temporals.format(reg.eventDate, 'dd MMM yyyy')}"></span>
+                                    <div class="small text-muted">
+                                        <span th:text="${#temporals.format(reg.startTime, 'HH:mm')}"></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${reg.status.name() == 'APPROVED'} ? 'bg-success' :
+                                                          (${reg.status.name() == 'PENDING'} ? 'bg-warning text-dark' :
+                                                          (${reg.status.name() == 'REJECTED'} ? 'bg-danger' : 'bg-secondary'))"
+                                          th:text="${reg.status.displayName}"></span>
+                                </td>
+                                <td class="text-end">
+                                    <form th:if="${reg.cancellable}"
+                                          th:action="@{/volunteer/registrations/{id}/cancel(id=${reg.id})}"
+                                          method="post"
+                                          onsubmit="return confirm('Cancel this registration?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                    </form>
+                                    <span th:if="${!reg.cancellable}" class="small text-muted">-</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed Activities -->
+        <div class="col-lg-6">
+            <div class="card p-3 h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-check2-all me-2 text-info"></i>Completed &amp; Past Activities</h5>
+                    <div th:if="${#lists.isEmpty(dashboard.completedOrPastRegistrations)}" class="text-muted">
+                        No completed or past activities yet.
+                    </div>
+                    <div class="table-responsive" th:if="${!#lists.isEmpty(dashboard.completedOrPastRegistrations)}">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Event</th>
+                                <th>Date</th>
+                                <th>Event Status</th>
+                                <th>Reg. Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="reg : ${dashboard.completedOrPastRegistrations}">
+                                <td>
+                                    <a th:href="@{/events/{id}(id=${reg.eventId})}" class="text-decoration-none fw-semibold"
+                                       th:text="${reg.eventName}"></a>
+                                </td>
+                                <td th:text="${#temporals.format(reg.eventDate, 'dd MMM yyyy')}"></td>
+                                <td th:text="${reg.eventStatus.displayName}"></td>
+                                <td th:text="${reg.status.displayName}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Records -->
+        <div class="col-lg-6">
+            <div class="card p-3 h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-clipboard-check me-2 text-primary"></i>Attendance Records</h5>
+                    <div th:if="${#lists.isEmpty(dashboard.attendanceRecords)}" class="text-muted">
+                        No attendance records recorded yet.
+                    </div>
+                    <div class="table-responsive" th:if="${!#lists.isEmpty(dashboard.attendanceRecords)}">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Event</th>
+                                <th>Date</th>
+                                <th>Attendance</th>
+                                <th>Hours</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="att : ${dashboard.attendanceRecords}">
+                                <td th:text="${att.eventName}"></td>
+                                <td th:text="${#temporals.format(att.eventDate, 'dd MMM yyyy')}"></td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${att.present} ? 'bg-success' : 'bg-danger'"
+                                          th:text="${att.present} ? 'Present' : 'Absent'"></span>
+                                </td>
+                                <td th:text="${att.hoursCompleted}">0.0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
