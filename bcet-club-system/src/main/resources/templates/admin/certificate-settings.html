@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Certificate Template Settings')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card p-4 p-md-5">
+                <h3 class="fw-bold mb-1">Certificate Template Settings</h3>
+                <p class="text-muted mb-4">Configure college branding, institutional logo, and signatory details rendered on every A4 landscape PDF certificate.</p>
+
+                <form th:action="@{/admin/certificate-settings}" th:object="${configForm}" method="post" enctype="multipart/form-data">
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                        <div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Institution / College Name</label>
+                        <input type="text" th:field="*{collegeName}" class="form-control"
+                               th:classappend="${#fields.hasErrors('collegeName')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{collegeName}"></div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">College Logo (PNG / JPG / WEBP, max 5 MB)</label>
+                        <input type="file" name="collegeLogoFile" accept="image/png,image/jpeg,image/webp" class="form-control">
+                        <div th:if="${configForm.collegeLogoPath != null}" class="mt-2 d-flex align-items-center gap-2">
+                            <img th:src="${configForm.collegeLogoPath}" alt="Current college logo"
+                                 style="height: 44px;" class="border rounded p-1 bg-white">
+                            <small class="text-muted">Current logo active</small>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h5 class="fw-bold mb-3">Signatory 1 (Principal / Director)</h5>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Name</label>
+                            <input type="text" th:field="*{principalName}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('principalName')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{principalName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Designation / Title</label>
+                            <input type="text" th:field="*{principalTitle}" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Signature Image (optional)</label>
+                            <input type="file" name="principalSigFile" accept="image/png,image/jpeg,image/webp" class="form-control">
+                            <div th:if="${configForm.principalSignaturePath != null}" class="mt-2">
+                                <img th:src="${configForm.principalSignaturePath}" alt="Principal signature"
+                                     style="height: 36px;" class="border rounded p-1 bg-white">
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h5 class="fw-bold mb-3">Signatory 2 (Faculty Activity Coordinator)</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Name</label>
+                            <input type="text" th:field="*{coordinatorName}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('coordinatorName')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{coordinatorName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Designation / Title</label>
+                            <input type="text" th:field="*{coordinatorTitle}" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Signature Image (optional)</label>
+                            <input type="file" name="coordinatorSigFile" accept="image/png,image/jpeg,image/webp" class="form-control">
+                            <div th:if="${configForm.coordinatorSignaturePath != null}" class="mt-2">
+                                <img th:src="${configForm.coordinatorSignaturePath}" alt="Coordinator signature"
+                                     style="height: 36px;" class="border rounded p-1 bg-white">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-save me-1"></i>Save Certificate Settings
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

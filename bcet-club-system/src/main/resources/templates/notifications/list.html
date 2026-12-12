@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notifications')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Notifications</h2>
+            <p class="text-muted mb-0">Event updates, registration approvals, 24-hour reminders, and certificate alerts.</p>
+        </div>
+        <form th:if="${!#lists.isEmpty(notifications)}" th:action="@{/notifications/read-all}" method="post">
+            <button type="submit" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-check2-all me-1"></i>Mark All as Read
+            </button>
+        </form>
+    </div>
+
+    <div th:if="${#lists.isEmpty(notifications)}" class="card p-5 text-center text-muted">
+        <i class="bi bi-bell-slash display-5 mb-2"></i>
+        <h5>No notifications yet</h5>
+        <p class="mb-0">You will see updates here when you register for events or earn certificates.</p>
+    </div>
+
+    <div class="list-group shadow-sm" th:if="${!#lists.isEmpty(notifications)}">
+        <div th:each="n : ${notifications}"
+             class="list-group-item d-flex justify-content-between align-items-center gap-3 py-3"
+             th:classappend="${!n.read} ? 'list-group-item-light border-start border-4 border-primary' : ''">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge"
+                          th:classappend="${!n.read} ? 'bg-primary' : 'bg-secondary'"
+                          th:text="${n.type.displayName}">Type</span>
+                    <span th:if="${!n.read}" class="badge bg-danger">Unread</span>
+                    <small class="text-muted" th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy, HH:mm')}"></small>
+                </div>
+                <div th:classappend="${!n.read} ? 'fw-semibold' : 'text-muted'" th:text="${n.message}">Message</div>
+            </div>
+            <form th:if="${!n.read}" th:action="@{/notifications/{id}/read(id=${n.id})}" method="post">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Mark Read</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

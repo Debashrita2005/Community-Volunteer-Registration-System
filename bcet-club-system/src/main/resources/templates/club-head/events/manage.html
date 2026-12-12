@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Event Operations')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <a th:href="@{/club-head/events}" class="text-decoration-none">
+            <i class="bi bi-arrow-left me-1"></i>Back to Club Events
+        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/club-head/events/{id}/participants.csv(id=${event.id})}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-download me-1"></i>Export Participants CSV
+            </a>
+            <form th:if="${event.status.name() == 'UPCOMING'}"
+                  th:action="@{/club-head/events/{id}/start(id=${event.id})}" method="post">
+                <button type="submit" class="btn btn-primary btn-sm">Start Event (Ongoing)</button>
+            </form>
+            <form th:if="${event.status.name() != 'COMPLETED' and event.status.name() != 'CANCELLED'}"
+                  th:action="@{/club-head/events/{id}/complete(id=${event.id})}" method="post"
+                  onsubmit="return confirm('Mark event COMPLETED and publish certificates?');">
+                <button type="submit" class="btn btn-success btn-sm">Mark Completed</button>
+            </form>
+            <form th:if="${event.status.name() == 'COMPLETED' and event.certificateEnabled}"
+                  th:action="@{/club-head/events/{id}/publish-certificates(id=${event.id})}" method="post">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-award me-1"></i>Publish Certificates
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card p-4 mb-4">
+        <div class="row align-items-center g-3">
+            <div class="col-md-8">
+                <span class="badge bg-info text-dark mb-2" th:text="${event.clubName}">Club</span>
+                <span class="badge ms-1"
+                      th:classappend="${event.status.name() == 'UPCOMING'} ? 'bg-success' :
+                                      (${event.status.name() == 'ONGOING'} ? 'bg-primary' :
+                                      (${event.status.name() == 'COMPLETED'} ? 'bg-secondary' : 'bg-danger'))"
+                      th:text="${event.status.displayName}">Status</span>
+                <h3 class="fw-bold mb-1" th:text="${event.title}">Event Title</h3>
+                <p class="text-muted mb-0">
+                    <span th:text="${event.formattedDates}"></span> &middot;
+                    <span th:text="${event.venue}"></span> &middot;
+                    <span th:text="${event.activeRegistrations} + ' / ' + ${event.maxCapacity} + ' registered'"></span>
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end" th:if="${event.status.name() == 'ONGOING'}">
+                <div class="d-inline-block p-2 bg-white border rounded text-center">
+                    <img th:src="@{/club-head/events/{id}/checkin-qr(id=${event.id})}"
+                         alt="QR Check-in" style="width: 110px; height: 110px;">
+                    <div class="small text-muted mt-1">Student Self Check-In QR</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Registration Approvals -->
+        <div class="col-lg-7">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-3">Registrations</h5>
+                <div th:if="${#lists.isEmpty(registrations)}" class="text-muted">No student registrations yet.</div>
+                <div class="table-responsive" th:if="${!#lists.isEmpty(registrations)}">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Student</th>
+                            <th>Dept / Year</th>
+                            <th>Status</th>
+                            <th class="text-end">Decision</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="reg : ${registrations}">
+                            <td>
+                                <div class="fw-semibold" th:text="${reg.studentName}"></div>
+                                <small class="text-muted" th:text="${reg.studentRollNumber}"></small>
+                            </td>
+                            <td class="small">
+                                <span th:text="${reg.studentDepartment}"></span>
+                                <span th:if="${reg.studentYear != null}" th:text="' • Y' + ${reg.studentYear}"></span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${reg.status.name() == 'APPROVED'} ? 'bg-success' :
+                                                      (${reg.status.name() == 'PENDING'} ? 'bg-warning text-dark' :
+                                                      (${reg.status.name() == 'REJECTED'} ? 'bg-danger' : 'bg-secondary'))"
+                                      th:text="${reg.status.displayName}"></span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1" th:if="${reg.status.name() != 'CANCELLED'}">
+                                    <form th:if="${reg.status.name() != 'APPROVED'}"
+                                          th:action="@{/club-head/events/{eid}/registrations/{rid}/approve(eid=${event.id},rid=${reg.id})}"
+                                          method="post">
+                                        <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                    </form>
+                                    <form th:if="${reg.status.name() != 'REJECTED'}"
+                                          th:action="@{/club-head/events/{eid}/registrations/{rid}/reject(eid=${event.id},rid=${reg.id})}"
+                                          method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Sheet -->
+        <div class="col-lg-5">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-2">Attendance Sheet (Approved)</h5>
+                <div th:if="${event.status.name() == 'UPCOMING'}" class="alert alert-warning small">
+                    Click <strong>Start Event (Ongoing)</strong> or <strong>Mark Completed</strong> to mark attendance.
+                </div>
+                <div th:if="${#lists.isEmpty(attendanceForm.entries)}" class="text-muted">
+                    No approved students yet.
+                </div>
+                <form th:if="${!#lists.isEmpty(attendanceForm.entries)}"
+                      th:action="@{/club-head/events/{id}/attendance(id=${event.id})}"
+                      th:object="${attendanceForm}" method="post">
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Student</th>
+                                <th>Present</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="entry, iter : *{entries}">
+                                <td>
+                                    <input type="hidden" th:field="*{entries[__${iter.index}__].registrationId}">
+                                    <input type="hidden" th:field="*{entries[__${iter.index}__].studentName}">
+                                    <input type="hidden" th:field="*{entries[__${iter.index}__].rollNumber}">
+                                    <input type="hidden" th:field="*{entries[__${iter.index}__].department}">
+                                    <div class="fw-semibold" th:text="${entry.studentName}"></div>
+                                    <small class="text-muted" th:text="${entry.rollNumber} + ' • ' + ${entry.department}"></small>
+                                </td>
+                                <td>
+                                    <input class="form-check-input" type="checkbox"
+                                           th:field="*{entries[__${iter.index}__].present}">
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100"
+                            th:disabled="${event.status.name() == 'UPCOMING' or event.status.name() == 'CANCELLED'}">
+                        Save Attendance
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-4 mt-4" th:if="${event.status.name() == 'COMPLETED'}">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Issued Certificates</h5>
+            <span class="badge bg-success" th:text="${#lists.size(certificates)} + ' issued'"></span>
+        </div>
+        <div th:if="${#lists.isEmpty(certificates)}" class="text-muted">
+            No certificates issued yet. Ensure attendees are marked Present and click <strong>Publish Certificates</strong>.
+        </div>
+        <div class="table-responsive" th:if="${!#lists.isEmpty(certificates)}">
+            <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Certificate ID</th>
+                    <th>Student</th>
+                    <th>Issued Date</th>
+                    <th class="text-end">PDF / Verify</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="cert : ${certificates}">
+                    <td class="font-monospace fw-semibold" th:text="${cert.certificateNumber}"></td>
+                    <td>
+                        <span th:text="${cert.studentName}"></span>
+                        <small class="text-muted" th:text="'(' + ${cert.rollNumber} + ')'"></small>
+                    </td>
+                    <td th:text="${#temporals.format(cert.issuedDate, 'dd MMM yyyy')}"></td>
+                    <td class="text-end">
+                        <a th:href="@{/club-head/events/{eid}/certificates/{cid}/download(eid=${event.id},cid=${cert.id})}"
+                           class="btn btn-sm btn-outline-success">Download PDF</a>
+                        <a th:href="@{/verify/{no}(no=${cert.certificateNumber})}"
+                           class="btn btn-sm btn-outline-primary">Verify</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

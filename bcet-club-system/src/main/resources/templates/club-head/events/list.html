@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Club Events')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">My Club Events</h2>
+            <p class="text-muted mb-0">Manage events for clubs you lead.</p>
+        </div>
+        <a th:href="@{/club-head/events/new}" class="btn btn-success" th:if="${!#lists.isEmpty(managedClubs)}">
+            <i class="bi bi-plus-lg me-1"></i>Create Club Event
+        </a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(managedClubs)}" class="alert alert-warning">
+        You are not currently assigned as a Club Head for any active club.
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Event</th>
+                    <th>Club</th>
+                    <th>Date &amp; Venue</th>
+                    <th>Registrations</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(events)}">
+                    <td colspan="6" class="text-center py-4 text-muted">No events found for your club(s).</td>
+                </tr>
+                <tr th:each="ev : ${events}">
+                    <td>
+                        <div class="fw-semibold" th:text="${ev.title}"></div>
+                        <small class="text-muted" th:text="${ev.category.displayName}"></small>
+                    </td>
+                    <td><span class="badge bg-info text-dark" th:text="${ev.clubName}"></span></td>
+                    <td>
+                        <div th:text="${ev.formattedDates}"></div>
+                        <small class="text-muted" th:text="${ev.venue}"></small>
+                    </td>
+                    <td><span th:text="${ev.activeRegistrations}"></span> / <span th:text="${ev.maxCapacity}"></span></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${ev.status.name() == 'UPCOMING'} ? 'bg-success' :
+                                              (${ev.status.name() == 'ONGOING'} ? 'bg-primary' :
+                                              (${ev.status.name() == 'COMPLETED'} ? 'bg-secondary' : 'bg-danger'))"
+                              th:text="${ev.status.displayName}"></span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a th:href="@{/club-head/events/{id}/manage(id=${ev.id})}" class="btn btn-sm btn-primary">Manage</a>
+                            <a th:href="@{/club-head/events/{id}/edit(id=${ev.id})}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form th:if="${ev.status.name() != 'CANCELLED' and ev.status.name() != 'COMPLETED'}"
+                                  th:action="@{/club-head/events/{id}/cancel(id=${ev.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-warning">Cancel</button>
+                            </form>
+                            <form th:action="@{/club-head/events/{id}/delete(id=${ev.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        th:disabled="${ev.hasAnyRegistrations}">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

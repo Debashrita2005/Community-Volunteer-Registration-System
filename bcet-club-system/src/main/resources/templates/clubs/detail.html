@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${club.name})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="mb-3">
+        <a th:href="@{/clubs}" class="text-decoration-none fw-semibold"><i class="bi bi-arrow-left me-1"></i>All BCET Clubs</a>
+    </div>
+
+    <div class="card p-4 mb-4">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <img th:if="${club.logoPath != null}" th:src="@{${club.logoPath}}"
+                 alt="Logo" class="rounded border" style="width: 72px; height: 72px; object-fit: cover;">
+            <div th:if="${club.logoPath == null}"
+                 class="rounded d-flex align-items-center justify-content-center fw-bold fs-4"
+                 style="width: 72px; height: 72px; background-color: #7b1e2b; color: #fdf8f2;"
+                 th:text="${club.code}">CODE</div>
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <h2 class="fw-bold mb-0" th:text="${club.name}">Club Name</h2>
+                    <span class="badge bg-primary" th:text="${club.code}">CODE</span>
+                </div>
+                <p class="text-muted mb-2" th:text="${club.description}"></p>
+                <div class="small text-muted">
+                    <span th:if="${club.contactEmail != null}">
+                        <i class="bi bi-envelope me-1"></i><span th:text="${club.contactEmail}"></span>
+                    </span>
+                    <span th:if="${!#lists.isEmpty(club.clubHeadNames)}" class="ms-3">
+                        <i class="bi bi-person-badge me-1"></i>Club Heads:
+                        <strong th:text="${#strings.listJoin(club.clubHeadNames, ', ')}"></strong>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filters (Date, Availability, Keyword) -->
+    <div class="card p-3 mb-4">
+        <form th:action="@{/clubs/{id}(id=${club.id})}" th:object="${criteria}" method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="keyword" class="form-label small fw-semibold">Keyword</label>
+                <input type="text" id="keyword" th:field="*{keyword}" class="form-control"
+                       placeholder="Search event name, venue...">
+            </div>
+            <div class="col-md-3">
+                <label for="filterDate" class="form-label small fw-semibold">Date</label>
+                <input type="date" id="filterDate" th:field="*{filterDate}" class="form-control">
+            </div>
+            <div class="col-md-3 d-flex align-items-center pb-2">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="availableOnly" th:field="*{availableOnly}">
+                    <label class="form-check-label small fw-semibold" for="availableOnly">
+                        Open seats available only
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+                <a th:href="@{/clubs/{id}(id=${club.id})}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">Events by <span th:text="${club.name}">Club</span></h4>
+        <span class="small text-muted" th:text="${eventPage.totalElements} + ' event(s) found'"></span>
+    </div>
+
+    <div th:if="${#lists.isEmpty(events)}" class="card p-4 text-center text-muted">
+        No matching events found for this club.
+    </div>
+
+    <div class="row g-4" th:if="${!#lists.isEmpty(events)}">
+        <div class="col-md-6 col-lg-4" th:each="ev : ${events}">
+            <div class="card h-100 overflow-hidden">
+                <img th:if="${ev.posterPath != null}" th:src="@{${ev.posterPath}}"
+                     class="card-img-top" alt="Poster" style="height: 170px; object-fit: cover;">
+                <div th:if="${ev.posterPath == null}"
+                     class="d-flex align-items-center justify-content-center text-center p-3"
+                     style="height: 110px; background: linear-gradient(135deg, #eadbc8 0%, #f3dfe2 100%); border-bottom: 1px solid #d9c4aa;">
+                    <span class="fw-bold text-primary" th:text="${ev.clubName} + ' Event'">BCET Club Event</span>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="badge bg-secondary" th:text="${ev.category.displayName}">Category</span>
+                        <span class="badge"
+                              th:classappend="${ev.status.name() == 'UPCOMING'} ? 'bg-primary' :
+                                              (${ev.status.name() == 'ONGOING'} ? 'bg-warning text-dark' : 'bg-secondary')"
+                              th:text="${ev.status.displayName}">Status</span>
+                    </div>
+                    <h5 class="fw-bold" th:text="${ev.title}">Title</h5>
+                    <p class="small text-muted flex-grow-1"
+                       th:if="${ev.description != null and !#strings.isEmpty(ev.description)}"
+                       th:text="${#strings.abbreviate(ev.description, 105)}"></p>
+                    <ul class="list-unstyled small text-muted mb-3">
+                        <li class="mb-1">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            <strong th:text="${ev.formattedDates}"></strong>
+                        </li>
+                        <li class="mb-1">
+                            <i class="bi bi-clock me-1"></i>
+                            <span th:text="${#temporals.format(ev.startTime, 'HH:mm')}"></span> -
+                            <span th:text="${#temporals.format(ev.endTime, 'HH:mm')}"></span>
+                        </li>
+                        <li class="mb-1"><i class="bi bi-geo-alt me-1"></i><span th:text="${ev.venue}"></span></li>
+                        <li>
+                            <i class="bi bi-people me-1"></i>
+                            <strong th:text="${ev.availableSlots}">0</strong> / <span th:text="${ev.maxCapacity}">0</span> seats left
+                        </li>
+                    </ul>
+
+                    <div class="mt-auto d-flex gap-2">
+                        <form sec:authorize="hasRole('STUDENT')" th:if="${ev.registrable}"
+                              th:action="@{/student/events/{id}/register(id=${ev.id})}" method="post" class="flex-grow-1">
+                            <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">Register</button>
+                        </form>
+                        <a sec:authorize="!hasRole('STUDENT')" th:if="${ev.registrable}"
+                           th:href="@{/events/{id}(id=${ev.id})}" class="btn btn-primary btn-sm flex-grow-1 fw-semibold">Register</a>
+                        <span th:unless="${ev.registrable}"
+                              class="btn btn-outline-secondary btn-sm flex-grow-1 disabled" aria-disabled="true"
+                              th:text="${ev.full} ? 'Seats Full' : 'Registration Closed'">Closed</span>
+                        <a th:href="@{/events/{id}(id=${ev.id})}" class="btn btn-outline-primary btn-sm">Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav th:if="${eventPage.totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${eventPage.first} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/clubs/{id}(id=${club.id}, page=${eventPage.number - 1}, keyword=${criteria.keyword}, filterDate=${criteria.filterDate}, availableOnly=${criteria.availableOnly})}">
+                    Previous
+                </a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, eventPage.totalPages - 1)}"
+                th:classappend="${i == eventPage.number} ? 'active'">
+                <a class="page-link" th:text="${i + 1}"
+                   th:href="@{/clubs/{id}(id=${club.id}, page=${i}, keyword=${criteria.keyword}, filterDate=${criteria.filterDate}, availableOnly=${criteria.availableOnly})}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${eventPage.last} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/clubs/{id}(id=${club.id}, page=${eventPage.number + 1}, keyword=${criteria.keyword}, filterDate=${criteria.filterDate}, availableOnly=${criteria.availableOnly})}">
+                    Next
+                </a>
+            </li>
+        </ul>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

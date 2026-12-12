@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Host an Event')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h3 class="fw-bold mb-1">Host an Event</h3>
+                        <p class="text-muted mb-0">Publish a new BCET club event with dates, venue, seat limit, and poster preview.</p>
+                    </div>
+                    <a th:href="@{/admin/events}" class="btn btn-outline-secondary btn-sm">Manage Events</a>
+                </div>
+
+                <form id="hostEventForm" th:action="@{/admin/events/host}" th:object="${eventForm}"
+                      method="post" enctype="multipart/form-data">
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" class="mb-0"></p>
+                    </div>
+
+                    <div id="clientValidationAlert" class="alert alert-danger d-none"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label for="clubId" class="form-label fw-semibold">1. Club *</label>
+                            <select id="clubId" th:field="*{clubId}" class="form-select" required
+                                    th:classappend="${#fields.hasErrors('clubId')} ? 'is-invalid'">
+                                <option value="">Select active club...</option>
+                                <option th:each="c : ${clubs}" th:value="${c.id}" th:text="${c.name}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{clubId}"></div>
+                        </div>
+
+                        <div class="col-md-7">
+                            <label for="title" class="form-label fw-semibold">2. Event Name *</label>
+                            <input type="text" id="title" th:field="*{title}" class="form-control" maxlength="150" required
+                                   placeholder="e.g. Robonixx Autonomous Bot Sprint"
+                                   th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{title}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="dateFrom" class="form-label fw-semibold">3a. From Date *</label>
+                            <input type="date" id="dateFrom" th:field="*{dateFrom}" class="form-control" required
+                                   th:attr="min=${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                                   th:classappend="${#fields.hasErrors('dateFrom')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{dateFrom}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="dateTo" class="form-label fw-semibold">3b. To Date *</label>
+                            <input type="date" id="dateTo" th:field="*{dateTo}" class="form-control" required
+                                   th:attr="min=${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                                   th:classappend="${#fields.hasErrors('dateTo')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{dateTo}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="startTime" class="form-label fw-semibold">4a. Start Time *</label>
+                            <input type="time" id="startTime" th:field="*{startTime}" class="form-control" required
+                                   th:classappend="${#fields.hasErrors('startTime')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{startTime}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="endTime" class="form-label fw-semibold">4b. End Time *</label>
+                            <input type="time" id="endTime" th:field="*{endTime}" class="form-control" required
+                                   th:classappend="${#fields.hasErrors('endTime')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{endTime}"></div>
+                        </div>
+
+                        <div class="col-md-7">
+                            <label for="venue" class="form-label fw-semibold">5. Venue *</label>
+                            <input type="text" id="venue" th:field="*{venue}" class="form-control" maxlength="200" required
+                                   placeholder="e.g. BCET Main Auditorium"
+                                   th:classappend="${#fields.hasErrors('venue')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{venue}"></div>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label for="maxCapacity" class="form-label fw-semibold">6. Maximum Participants *</label>
+                            <input type="number" id="maxCapacity" th:field="*{maxCapacity}" min="1" max="5000" required
+                                   class="form-control" placeholder="e.g. 100"
+                                   th:classappend="${#fields.hasErrors('maxCapacity')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{maxCapacity}"></div>
+                        </div>
+
+                        <div class="col-md-7">
+                            <label for="posterFile" class="form-label fw-semibold">7. Event Poster (JPG / PNG / WEBP, max 2 MB)</label>
+                            <input type="file" id="posterFile" name="posterFile"
+                                   accept="image/png,image/jpeg,image/webp" class="form-control">
+                            <div class="form-text text-muted">Allowed: JPG, PNG, WEBP up to 2 MB.</div>
+                        </div>
+
+                        <div class="col-md-5 d-flex align-items-center">
+                            <div id="posterPreviewBox" class="d-none border rounded p-2 bg-light text-center w-100">
+                                <img id="posterPreviewImg" src="#" alt="Poster preview"
+                                     class="rounded" style="max-height: 110px; max-width: 100%; object-fit: cover;">
+                                <div class="small text-muted mt-1">Poster preview</div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="description" class="form-label fw-semibold">Short Description (Optional)</label>
+                            <textarea id="description" th:field="*{description}" rows="3" class="form-control"
+                                      maxlength="3000" placeholder="Optional event summary or agenda..."
+                                      th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:errors="*{description}"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                            <i class="bi bi-calendar-plus me-1"></i>Publish Event
+                        </button>
+                        <a th:href="@{/admin/events}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    (function () {
+        const form = document.getElementById('hostEventForm');
+        const alertBox = document.getElementById('clientValidationAlert');
+        const dateFrom = document.getElementById('dateFrom');
+        const dateTo = document.getElementById('dateTo');
+        const startTime = document.getElementById('startTime');
+        const endTime = document.getElementById('endTime');
+        const posterInput = document.getElementById('posterFile');
+        const previewBox = document.getElementById('posterPreviewBox');
+        const previewImg = document.getElementById('posterPreviewImg');
+
+        function showError(msg) {
+            alertBox.textContent = msg;
+            alertBox.classList.remove('d-none');
+        }
+
+        function clearError() {
+            alertBox.textContent = '';
+            alertBox.classList.add('d-none');
+        }
+
+        dateFrom.addEventListener('change', () => {
+            if (dateFrom.value) {
+                dateTo.min = dateFrom.value;
+                if (!dateTo.value || dateTo.value < dateFrom.value) {
+                    dateTo.value = dateFrom.value;
+                }
+            }
+        });
+
+        posterInput.addEventListener('change', () => {
+            clearError();
+            const file = posterInput.files[0];
+            if (!file) {
+                previewBox.classList.add('d-none');
+                return;
+            }
+            const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!allowed.includes(file.type)) {
+                showError('Only JPG, PNG, and WEBP images are allowed.');
+                posterInput.value = '';
+                previewBox.classList.add('d-none');
+                return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                showError('Poster file size must not exceed 2 MB.');
+                posterInput.value = '';
+                previewBox.classList.add('d-none');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImg.src = e.target.result;
+                previewBox.classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        form.addEventListener('submit', (e) => {
+            clearError();
+            if (dateFrom.value && dateTo.value && dateTo.value < dateFrom.value) {
+                e.preventDefault();
+                showError('To date must be the same as or after From date.');
+                return;
+            }
+            if (startTime.value && endTime.value && endTime.value <= startTime.value) {
+                e.preventDefault();
+                showError('End time must be after Start time.');
+            }
+        });
+    })();
+</script>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

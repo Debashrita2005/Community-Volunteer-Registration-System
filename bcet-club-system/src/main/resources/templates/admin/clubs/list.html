@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage BCET Clubs')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Manage BCET Clubs</h2>
+            <p class="text-muted mb-0">Add clubs, upload logos, deactivate clubs, and assign Club Heads.</p>
+        </div>
+        <a th:href="@{/admin/clubs/new}" class="btn btn-success"><i class="bi bi-plus-lg me-1"></i>Add Club</a>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Club</th>
+                    <th>Code</th>
+                    <th>Club Heads</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${clubs}">
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <img th:if="${c.logoPath != null}" th:src="@{${c.logoPath}}"
+                                 alt="Logo" class="rounded" style="width: 34px; height: 34px; object-fit: cover;">
+                            <div>
+                                <div class="fw-semibold" th:text="${c.name}"></div>
+                                <small class="text-muted" th:text="${c.contactEmail}"></small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge bg-primary" th:text="${c.code}"></span></td>
+                    <td>
+                        <span th:if="${#lists.isEmpty(c.clubHeadNames)}" class="text-muted small">None assigned</span>
+                        <span th:if="${!#lists.isEmpty(c.clubHeadNames)}" th:text="${#strings.listJoin(c.clubHeadNames, ', ')}"></span>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="${c.active} ? 'bg-success' : 'bg-danger'"
+                              th:text="${c.active} ? 'Active' : 'Inactive'"></span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a th:href="@{/admin/clubs/{id}/heads(id=${c.id})}" class="btn btn-sm btn-outline-info">Heads</a>
+                            <a th:href="@{/admin/clubs/{id}/edit(id=${c.id})}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form th:action="@{/admin/clubs/{id}/toggle-active(id=${c.id})}" method="post">
+                                <button type="submit" class="btn btn-sm"
+                                        th:classappend="${c.active} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                        th:text="${c.active} ? 'Deactivate' : 'Activate'"></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

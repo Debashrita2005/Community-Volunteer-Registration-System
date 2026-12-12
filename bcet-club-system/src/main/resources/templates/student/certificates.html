@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Certificates')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">My Certificates</h2>
+            <p class="text-muted mb-0">Official participation certificates earned at BCET club events.</p>
+        </div>
+        <a th:href="@{/verify}" class="btn btn-outline-primary">
+            <i class="bi bi-patch-check me-1"></i>Verify a Certificate
+        </a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(certificates)}" class="card p-5 text-center text-muted">
+        <i class="bi bi-award display-5 mb-3 text-secondary"></i>
+        <h5>No certificates issued yet</h5>
+        <p class="mb-3">Participate in BCET club events, ensure your attendance is marked Present, and download your verified PDF certificate once the event is completed.</p>
+        <div>
+            <a th:href="@{/events}" class="btn btn-success">Discover Upcoming Events</a>
+        </div>
+    </div>
+
+    <div class="row g-4" th:if="${!#lists.isEmpty(certificates)}">
+        <div class="col-md-6 col-lg-4" th:each="cert : ${certificates}">
+            <div class="card h-100 p-4 border-top border-4 border-success">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-info text-dark" th:text="${cert.clubName}">Club</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Verified</span>
+                </div>
+                <h5 class="fw-bold mb-1" th:text="${cert.eventTitle}">Event Title</h5>
+                <p class="small text-muted mb-3">
+                    <i class="bi bi-calendar3 me-1"></i>Event Date:
+                    <span th:text="${#temporals.format(cert.eventDate, 'dd MMM yyyy')}"></span><br>
+                    <i class="bi bi-geo-alt me-1"></i><span th:text="${cert.venue}"></span>
+                </p>
+
+                <div class="p-2 bg-light rounded small mb-3">
+                    <div class="text-muted">Certificate Number</div>
+                    <div class="fw-bold text-dark font-monospace" th:text="${cert.certificateNumber}">BCET-CODE-2026-0001</div>
+                    <div class="text-muted mt-1">Issued: <span th:text="${#temporals.format(cert.issuedDate, 'dd MMM yyyy')}"></span></div>
+                </div>
+
+                <div class="mt-auto d-flex gap-2">
+                    <a th:href="@{/student/certificates/{id}/download(id=${cert.id})}"
+                       class="btn btn-success btn-sm flex-grow-1">
+                        <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
+                    </a>
+                    <a th:href="@{/verify/{no}(no=${cert.certificateNumber})}"
+                       class="btn btn-outline-primary btn-sm" title="Public Verification Page">
+                        <i class="bi bi-qr-code"></i> Verify
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

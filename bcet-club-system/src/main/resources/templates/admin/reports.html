@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Participation Reports')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Participation &amp; Analytics Reports</h2>
+            <p class="text-muted mb-0">Club-wise, event-wise, and student participation history with one-click CSV exports.</p>
+        </div>
+    </div>
+
+    <!-- Club-wise Participation -->
+    <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">1. Club-wise Participation</h5>
+            <a th:href="@{/admin/reports/clubs.csv}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-download me-1"></i>Export Clubs CSV
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Club</th>
+                    <th>Code</th>
+                    <th>Status</th>
+                    <th>Events</th>
+                    <th>Registrations</th>
+                    <th>Present</th>
+                    <th>Certificates</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${clubReports}">
+                    <td class="fw-semibold" th:text="${c.clubName}"></td>
+                    <td class="font-monospace" th:text="${c.clubCode}"></td>
+                    <td>
+                        <span class="badge" th:classappend="${c.active} ? 'bg-success' : 'bg-secondary'"
+                              th:text="${c.active} ? 'Active' : 'Inactive'"></span>
+                    </td>
+                    <td th:text="${c.eventsCount}">0</td>
+                    <td th:text="${c.registrationsCount}">0</td>
+                    <td th:text="${c.presentCount}">0</td>
+                    <td th:text="${c.certificatesCount}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Event-wise Participation -->
+    <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">2. Event-wise Participation</h5>
+            <a th:href="@{/admin/reports/events.csv}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-download me-1"></i>Export Events CSV
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Event</th>
+                    <th>Club</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Approved / Cap</th>
+                    <th>Present</th>
+                    <th>Certificates</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${eventReports}">
+                    <td class="fw-semibold" th:text="${e.title}"></td>
+                    <td th:text="${e.clubName}"></td>
+                    <td th:text="${#temporals.format(e.date, 'dd MMM yyyy')}"></td>
+                    <td><span class="badge bg-secondary" th:text="${e.status.displayName}"></span></td>
+                    <td><span th:text="${e.approvedCount}"></span> / <span th:text="${e.maxCapacity}"></span></td>
+                    <td th:text="${e.presentCount}">0</td>
+                    <td th:text="${e.certificatesCount}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Student Participation History -->
+    <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">3. Student Participation History</h5>
+            <a th:href="@{/admin/reports/students.csv}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-download me-1"></i>Export Students CSV
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Student</th>
+                    <th>Roll Number</th>
+                    <th>Dept / Year</th>
+                    <th>Registrations</th>
+                    <th>Attended</th>
+                    <th>Certificates</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${studentReports}">
+                    <td>
+                        <div class="fw-semibold" th:text="${s.name}"></div>
+                        <small class="text-muted" th:text="${s.email}"></small>
+                    </td>
+                    <td class="font-monospace" th:text="${s.rollNumber}"></td>
+                    <td>
+                        <span th:text="${s.department}"></span>
+                        <span th:if="${s.year != null}" th:text="' • Y' + ${s.year}"></span>
+                    </td>
+                    <td th:text="${s.registrationsCount}">0</td>
+                    <td th:text="${s.attendedCount}">0</td>
+                    <td th:text="${s.certificatesCount}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Event & Club Requests')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Student Event &amp; Club Requests</h2>
+        <p class="text-muted mb-0">Approve or reject student proposals for new clubs and club/independent events.</p>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Requester</th>
+                    <th>Type</th>
+                    <th>Proposal</th>
+                    <th>Details</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(requests)}">
+                    <td colspan="6" class="text-center py-4 text-muted">No requests submitted yet.</td>
+                </tr>
+                <tr th:each="r : ${requests}">
+                    <td>
+                        <div class="fw-semibold" th:text="${r.requester.name}"></div>
+                        <small class="text-muted" th:text="${r.requester.email}"></small>
+                    </td>
+                    <td><span class="badge bg-info" th:text="${r.type.displayName}"></span></td>
+                    <td class="fw-semibold"
+                        th:text="${r.type.name() == 'CLUB_FORMATION'} ? ${r.clubName} + ' (' + ${r.clubCode} + ')' : ${r.eventTitle}"></td>
+                    <td class="small text-muted">
+                        <div th:if="${r.type.name() == 'EVENT_REQUEST'}">
+                            <strong th:text="${r.club != null ? r.club.name : 'Independent Campus Event'}"></strong> &middot;
+                            <span th:text="${r.dateFrom}"></span> &middot;
+                            <span th:text="${r.venue}"></span> (<span th:text="${r.maxCapacity}"></span> seats)
+                        </div>
+                        <div th:if="${r.type.name() == 'CLUB_FORMATION'}"
+                             th:text="${#strings.abbreviate(r.clubDescription, 80)}"></div>
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${r.status.name() == 'APPROVED'} ? 'bg-primary' :
+                                              (${r.status.name() == 'PENDING'} ? 'bg-warning text-dark' : 'bg-danger')"
+                              th:text="${r.status.displayName}"></span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1" th:if="${r.status.name() == 'PENDING'}">
+                            <form th:action="@{/admin/requests/{id}/approve(id=${r.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-primary">Accept</button>
+                            </form>
+                            <form th:action="@{/admin/requests/{id}/reject(id=${r.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                            </form>
+                        </div>
+                        <span th:if="${r.status.name() != 'PENDING'}" class="small text-muted"
+                              th:text="${r.adminRemarks}"></span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

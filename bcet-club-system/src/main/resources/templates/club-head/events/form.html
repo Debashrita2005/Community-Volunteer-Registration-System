@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Club Event' : 'Create Club Event')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="mb-3">
+        <a th:href="@{/club-head/events}" class="text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to My Club Events</a>
+    </div>
+
+    <div class="card p-4">
+        <h3 class="fw-bold mb-4" th:text="${isEdit} ? 'Edit Club Event' : 'Create Club Event'">Club Event Form</h3>
+        <form th:action="${isEdit} ? @{/club-head/events/{id}(id=${eventForm.id})} : @{/club-head/events}"
+              th:object="${eventForm}" method="post" enctype="multipart/form-data" novalidate>
+            <div th:replace="~{fragments/event-form :: fields(${eventForm}, ${clubs}, ${categories}, ${statuses})}"></div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary" th:text="${isEdit} ? 'Update Event' : 'Create Event'">Save</button>
+                <a th:href="@{/club-head/events}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

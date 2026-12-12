@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Request Event or Club')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Request an Event or Club Formation</h2>
+        <p class="text-muted mb-0">Propose a new club or an event (affiliated with a club or an independent campus event). Admin will review and publish approved requests.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <!-- Event Request Form -->
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-calendar-plus me-2 text-primary"></i>Request an Event</h5>
+                <form th:action="@{/student/requests/event}" th:object="${proposalForm}" method="post">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Club (Optional)</label>
+                            <select th:field="*{clubId}" class="form-select">
+                                <option value="">Independent / Not from any club</option>
+                                <option th:each="c : ${clubs}" th:value="${c.id}" th:text="${c.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Event Name *</label>
+                            <input type="text" th:field="*{eventTitle}" class="form-control" maxlength="150" required
+                                   placeholder="e.g. Open Source Campus Meetup">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">From Date *</label>
+                            <input type="date" th:field="*{dateFrom}" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">To Date *</label>
+                            <input type="date" th:field="*{dateTo}" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Start Time *</label>
+                            <input type="time" th:field="*{startTime}" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">End Time *</label>
+                            <input type="time" th:field="*{endTime}" class="form-control" required>
+                        </div>
+                        <div class="col-7">
+                            <label class="form-label small fw-semibold">Venue *</label>
+                            <input type="text" th:field="*{venue}" class="form-control" required placeholder="Seminar Hall">
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label small fw-semibold">Max Participants *</label>
+                            <input type="number" th:field="*{maxCapacity}" min="1" max="5000" class="form-control" required placeholder="60">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Short Description</label>
+                            <textarea th:field="*{eventDescription}" rows="2" class="form-control" placeholder="Purpose &amp; agenda..."></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mt-3">Submit Event Request</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Club Formation Request Form -->
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-building-add me-2 text-primary"></i>Request New Club Formation</h5>
+                <form th:action="@{/student/requests/club}" th:object="${proposalForm}" method="post">
+                    <div class="row g-3">
+                        <div class="col-8">
+                            <label class="form-label small fw-semibold">Proposed Club Name *</label>
+                            <input type="text" th:field="*{clubName}" class="form-control" maxlength="120" required
+                                   placeholder="e.g. BCET AI &amp; ML Society">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Short Code *</label>
+                            <input type="text" th:field="*{clubCode}" class="form-control" maxlength="20" required
+                                   placeholder="AIML">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Contact Email</label>
+                            <input type="email" th:field="*{contactEmail}" class="form-control"
+                                   placeholder="aiml@bcetdgp.ac.in (optional)">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Club Vision &amp; Description *</label>
+                            <textarea th:field="*{clubDescription}" rows="5" class="form-control" required
+                                      placeholder="Describe the club's mission and planned activities..."></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary w-100 mt-3">Submit Club Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Requests History -->
+    <div class="card p-4">
+        <h5 class="fw-bold mb-3">My Submitted Requests</h5>
+        <div th:if="${#lists.isEmpty(myRequests)}" class="text-muted">You have not submitted any requests yet.</div>
+        <div class="table-responsive" th:if="${!#lists.isEmpty(myRequests)}">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Type</th>
+                    <th>Title / Club</th>
+                    <th>Details</th>
+                    <th>Status</th>
+                    <th>Admin Remarks</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${myRequests}">
+                    <td><span class="badge bg-info" th:text="${r.type.displayName}">Type</span></td>
+                    <td class="fw-semibold"
+                        th:text="${r.type.name() == 'CLUB_FORMATION'} ? ${r.clubName} + ' (' + ${r.clubCode} + ')' : ${r.eventTitle}"></td>
+                    <td class="small text-muted">
+                        <span th:if="${r.type.name() == 'EVENT_REQUEST'}"
+                              th:text="${r.club != null ? r.club.name : 'Independent Event'} + ' • ' + ${r.dateFrom} + ' • ' + ${r.venue}"></span>
+                        <span th:if="${r.type.name() == 'CLUB_FORMATION'}" th:text="${#strings.abbreviate(r.clubDescription, 70)}"></span>
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${r.status.name() == 'APPROVED'} ? 'bg-primary' :
+                                              (${r.status.name() == 'PENDING'} ? 'bg-warning text-dark' : 'bg-danger')"
+                              th:text="${r.status.displayName}"></span>
+                    </td>
+                    <td class="small text-muted" th:text="${r.adminRemarks != null ? r.adminRemarks : '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

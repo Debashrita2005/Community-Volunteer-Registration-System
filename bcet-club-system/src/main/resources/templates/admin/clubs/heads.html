@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Club Heads')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="mb-3">
+        <a th:href="@{/admin/clubs}" class="text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Clubs</a>
+    </div>
+
+    <h2 class="fw-bold mb-4">Club Heads &mdash; <span th:text="${club.name}">Club</span></h2>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-3">Assigned Club Heads</h5>
+                <div th:if="${#lists.isEmpty(clubHeads)}" class="text-muted">No Club Heads assigned yet.</div>
+                <ul class="list-group list-group-flush" th:if="${!#lists.isEmpty(clubHeads)}">
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0"
+                        th:each="m : ${clubHeads}">
+                        <div>
+                            <div class="fw-semibold" th:text="${m.user.name}"></div>
+                            <small class="text-muted" th:text="${m.user.email} + ' (' + ${m.user.rollNumber} + ')'"></small>
+                        </div>
+                        <form th:action="@{/admin/clubs/{cid}/heads/{uid}/remove(cid=${club.id},uid=${m.user.id})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-3">Assign New Club Head</h5>
+                <form th:action="@{/admin/clubs/{id}/heads/assign(id=${club.id})}" method="post">
+                    <div class="mb-3">
+                        <label for="userId" class="form-label">Select Student / User</label>
+                        <select id="userId" name="userId" class="form-select" required>
+                            <option value="">Choose user...</option>
+                            <option th:each="u : ${candidates}" th:value="${u.id}"
+                                    th:text="${u.name} + ' — ' + ${u.email} + ' (' + ${u.role.displayName} + ')'"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success">Assign as Club Head</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

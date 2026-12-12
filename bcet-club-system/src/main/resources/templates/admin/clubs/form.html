@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Club' : 'Create Club')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="mb-3">
+        <a th:href="@{/admin/clubs}" class="text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Clubs</a>
+    </div>
+
+    <div class="card p-4">
+        <h3 class="fw-bold mb-4" th:text="${isEdit} ? 'Edit Club' : 'Add New BCET Club'">Club Form</h3>
+
+        <form th:action="${isEdit} ? @{/admin/clubs/{id}(id=${clubForm.id})} : @{/admin/clubs}"
+              th:object="${clubForm}" method="post" enctype="multipart/form-data" novalidate>
+
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" class="mb-0"></p>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="name" class="form-label">Club Name</label>
+                    <input type="text" id="name" th:field="*{name}" class="form-control"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{name}"></div>
+                </div>
+                <div class="col-md-3">
+                    <label for="code" class="form-label">Short Code (for Certificates)</label>
+                    <input type="text" id="code" th:field="*{code}" class="form-control" placeholder="ROBO"
+                           th:classappend="${#fields.hasErrors('code')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{code}"></div>
+                </div>
+                <div class="col-md-3">
+                    <label for="contactEmail" class="form-label">Contact Email</label>
+                    <input type="email" id="contactEmail" th:field="*{contactEmail}" class="form-control"
+                           th:classappend="${#fields.hasErrors('contactEmail')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{contactEmail}"></div>
+                </div>
+                <div class="col-12">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea id="description" th:field="*{description}" rows="3" class="form-control"
+                              th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+                    <div class="invalid-feedback" th:errors="*{description}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label for="logoFile" class="form-label">Club Logo (PNG/JPG/WEBP, max 5MB)</label>
+                    <input type="file" id="logoFile" name="logoFile" accept="image/png,image/jpeg,image/webp" class="form-control">
+                    <div th:if="${clubForm.existingLogoPath != null}" class="mt-2">
+                        <img th:src="@{${clubForm.existingLogoPath}}" alt="Current Logo" class="rounded border" style="height: 48px;">
+                    </div>
+                </div>
+                <div class="col-md-6 d-flex align-items-center pt-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="active" th:field="*{active}">
+                        <label class="form-check-label" for="active">Active club (visible to students)</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary" th:text="${isEdit} ? 'Update Club' : 'Create Club'">Save</button>
+                <a th:href="@{/admin/clubs}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

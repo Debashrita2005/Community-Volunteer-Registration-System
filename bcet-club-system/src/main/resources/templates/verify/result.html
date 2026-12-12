@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Certificate Verification Result')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div th:if="${valid}" class="card p-4 p-md-5 border-top border-4 border-success">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center"
+                         style="width: 56px; height: 56px;">
+                        <i class="bi bi-patch-check-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <span class="badge bg-success mb-1">Authentic BCET Certificate</span>
+                        <h3 class="fw-bold mb-0 font-monospace" th:text="${certificate.certificateNumber}">BCET-CODE-2026-0001</h3>
+                    </div>
+                </div>
+
+                <div class="row g-3 bg-light p-3 rounded mb-4">
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Recipient Name</div>
+                        <div class="fw-bold fs-5" th:text="${certificate.studentName}">Student Name</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Roll Number &amp; Department</div>
+                        <div class="fw-semibold">
+                            <span th:text="${certificate.rollNumber}"></span>
+                            <span th:if="${certificate.department != null}" th:text="' (' + ${certificate.department.name()} + ')'"></span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Event Title</div>
+                        <div class="fw-semibold" th:text="${certificate.eventTitle}">Event Title</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Organized By</div>
+                        <div class="fw-semibold" th:text="${certificate.clubName}">Club Name</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Event Date &amp; Venue</div>
+                        <div>
+                            <span th:text="${#temporals.format(certificate.eventDate, 'dd MMM yyyy')}"></span> &middot;
+                            <span th:text="${certificate.venue}"></span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Issued Date</div>
+                        <div th:text="${#temporals.format(certificate.issuedDate, 'dd MMM yyyy')}"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">Verified via Bengal College of Engineering &amp; Technology (BCET) Registry</small>
+                    <a th:href="@{/verify}" class="btn btn-outline-primary btn-sm">Verify Another</a>
+                </div>
+            </div>
+
+            <div th:if="${!valid}" class="card p-4 p-md-5 border-top border-4 border-danger text-center">
+                <i class="bi bi-x-octagon-fill text-danger display-4 mb-3"></i>
+                <h3 class="fw-bold mb-2">Certificate Not Found</h3>
+                <p class="text-muted mb-4">
+                    No authentic BCET certificate matches the code
+                    <code class="fw-bold" th:text="${searchedCode}">UNKNOWN</code>.
+                </p>
+                <div>
+                    <a th:href="@{/verify}" class="btn btn-primary">Try Another Certificate ID</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

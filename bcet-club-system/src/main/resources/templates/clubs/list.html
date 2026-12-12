@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('BCET Clubs')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Registered BCET Clubs</h2>
+        <p class="text-muted mb-0">Tap any active club with hosted events to discover sessions and register.</p>
+    </div>
+
+    <div th:if="${#lists.isEmpty(clubs)}" class="card p-4 text-center text-muted">
+        No active clubs found.
+    </div>
+
+    <div class="row g-4" th:if="${!#lists.isEmpty(clubs)}">
+        <div class="col-md-6 col-lg-4" th:each="club : ${clubs}">
+            <div class="card club-card h-100 p-3 position-relative"
+                 th:classappend="${club.hasEvents()} ? 'is-clickable' : ''">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <img th:if="${club.logoPath != null}" th:src="@{${club.logoPath}}"
+                                 alt="Club Logo" class="rounded-4 border" style="width: 48px; height: 48px; object-fit: cover;">
+                            <span th:if="${club.logoPath == null}"
+                                  class="rounded-4 d-inline-flex align-items-center justify-content-center fw-bold"
+                                  style="width: 48px; height: 48px; background-color: #7b1e2b; color: #fdf8f2;"
+                                  th:text="${#strings.substring(club.code, 0, T(java.lang.Math).min(2, club.code.length()))}">BC</span>
+                        </div>
+                        <span th:if="${club.hasEvents()}" class="bcet-arrow-pill" aria-hidden="true">
+                            <i class="bi bi-arrow-right"></i>
+                        </span>
+                    </div>
+                    <h5 class="fw-bold mb-2" th:text="${club.name}">Club Name</h5>
+                    <p class="small text-muted flex-grow-1 mb-4" th:text="${club.description}"></p>
+
+                    <div class="mt-auto">
+                        <a th:if="${club.hasEvents()}"
+                           th:href="@{/clubs/{id}(id=${club.id})}"
+                           class="btn btn-primary btn-sm w-100 stretched-link">
+                            <i class="bi bi-calendar-event me-1"></i>View Events
+                            <span class="opacity-75 ms-1" th:text="'(' + ${club.eventCount} + ')'"></span>
+                        </a>
+                        <span th:unless="${club.hasEvents()}"
+                              class="btn btn-outline-secondary btn-sm w-100 disabled" aria-disabled="true">
+                            No events yet
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

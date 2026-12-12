@@ -1,0 +1,4 @@
+target/
+bcet-db/
+uploads/
+*.log
