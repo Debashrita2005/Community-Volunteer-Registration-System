@@ -1,4 +1,4 @@
-package com.community.volunteer;
+package com.community.volunteer.integration;
 
 import com.community.volunteer.dto.CoordinatorEventUpdateDto;
 import com.community.volunteer.dto.EventSummaryDto;
@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @SpringBootTest
 @ActiveProfiles("h2")
 @Transactional
-class Phase4CoordinatorAttendanceTest {
+class CoordinatorAttendanceIntegrationTest {
 
     @Autowired
     private CoordinatorService coordinatorService;

@@ -1,4 +1,4 @@
-package com.community.volunteer;
+package com.community.volunteer.integration;
 
 import com.community.volunteer.dto.AdminDashboardDto;
 import com.community.volunteer.dto.CoordinatorCreateRequest;
@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("h2")
 @Transactional
-class Phase5AdminDashboardReportsTest {
+class AdminDashboardReportsIntegrationTest {
 
     @Autowired
     private AdminService adminService;

@@ -1,4 +1,4 @@
-package com.community.volunteer;
+package com.community.volunteer.integration;
 
 import com.community.volunteer.dto.RegisterRequest;
 import com.community.volunteer.entity.Role;
@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("h2")
 @Transactional
-class Phase1SecurityAuthTest {
+class SecurityAuthIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;

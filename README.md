@@ -95,7 +95,14 @@ users (1) ──< notifications (N)
 ```bash
 mvn test
 ```
-Includes JUnit 5 + Mockito service-layer unit tests (`RegistrationServiceImplUnitTest`, `CoordinatorServiceImplUnitTest`) and Spring Boot integration tests (`Phase1`–`Phase7`).
+Tests are organized into:
+- `src/test/java/com/community/volunteer/unit/` — JUnit 5 + Mockito service-layer unit tests (`RegistrationServiceImplUnitTest`, `CoordinatorServiceImplUnitTest`)
+- `src/test/java/com/community/volunteer/integration/` — Spring Boot + H2 + MockMvc integration tests (`SecurityAuthIntegrationTest`, `EventSearchCrudIntegrationTest`, `RegistrationDashboardIntegrationTest`, `CoordinatorAttendanceIntegrationTest`, `AdminDashboardReportsIntegrationTest`, `CertificateNotificationIntegrationTest`, `ErrorHandlingIntegrationTest`)
+
+---
+
+## Project Structure
+See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for the complete directory tree, layered package responsibilities, and route map.
 
 ---
 

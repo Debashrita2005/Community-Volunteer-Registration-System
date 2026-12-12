@@ -1,4 +1,4 @@
-package com.community.volunteer;
+package com.community.volunteer.integration;
 
 import com.community.volunteer.dto.EventFormDto;
 import com.community.volunteer.dto.EventSearchCriteria;
@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("h2")
 @Transactional
-class Phase2EventSearchCrudTest {
+class EventSearchCrudIntegrationTest {
 
     @Autowired
     private EventService eventService;

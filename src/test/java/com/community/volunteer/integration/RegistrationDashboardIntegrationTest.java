@@ -1,4 +1,4 @@
-package com.community.volunteer;
+package com.community.volunteer.integration;
 
 import com.community.volunteer.dto.EventFormDto;
 import com.community.volunteer.dto.VolunteerDashboardDto;
@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @SpringBootTest
 @ActiveProfiles("h2")
 @Transactional
-class Phase3RegistrationDashboardTest {
+class RegistrationDashboardIntegrationTest {
 
     @Autowired
     private RegistrationService registrationService;
