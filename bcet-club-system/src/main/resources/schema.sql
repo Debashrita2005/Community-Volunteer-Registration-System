@@ -78,6 +78,8 @@ CREATE TABLE IF NOT EXISTS events (
     status VARCHAR(20) NOT NULL DEFAULT 'UPCOMING',
     certificate_enabled BOOLEAN NOT NULL DEFAULT TRUE,
     auto_approve BOOLEAN NOT NULL DEFAULT FALSE,
+    event_mode VARCHAR(20) NOT NULL DEFAULT 'OFFLINE',
+    registration_link VARCHAR(500),
     qr_checkin_token VARCHAR(64),
     created_by_id BIGINT,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

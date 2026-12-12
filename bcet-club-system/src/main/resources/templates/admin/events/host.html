@@ -28,7 +28,7 @@
 
                     <div class="row g-3">
                         <div class="col-md-5">
-                            <label for="clubId" class="form-label fw-semibold">1. Club *</label>
+                            <label for="clubId" class="form-label fw-semibold">Organizing Club *</label>
                             <select id="clubId" th:field="*{clubId}" class="form-select" required
                                     th:classappend="${#fields.hasErrors('clubId')} ? 'is-invalid'">
                                 <option value="">Select active club...</option>
@@ -38,15 +38,31 @@
                         </div>
 
                         <div class="col-md-7">
-                            <label for="title" class="form-label fw-semibold">2. Event Name *</label>
+                            <label for="title" class="form-label fw-semibold">Event Name *</label>
                             <input type="text" id="title" th:field="*{title}" class="form-control" maxlength="150" required
-                                   placeholder="e.g. Robonixx Autonomous Bot Sprint"
+                                   placeholder="e.g. Build with AI Workshop"
                                    th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'">
                             <div class="invalid-feedback" th:errors="*{title}"></div>
                         </div>
 
+                        <div class="col-md-4">
+                            <label for="eventMode" class="form-label fw-semibold">Event Mode *</label>
+                            <select id="eventMode" th:field="*{eventMode}" class="form-select" required>
+                                <option value="OFFLINE">Offline (In-Person)</option>
+                                <option value="ONLINE">Online (Virtual)</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label for="venue" class="form-label fw-semibold">Venue / Meeting Location *</label>
+                            <input type="text" id="venue" th:field="*{venue}" class="form-control" maxlength="200" required
+                                   placeholder="e.g. BCET Main Auditorium or Google Meet"
+                                   th:classappend="${#fields.hasErrors('venue')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{venue}"></div>
+                        </div>
+
                         <div class="col-md-3">
-                            <label for="dateFrom" class="form-label fw-semibold">3a. From Date *</label>
+                            <label for="dateFrom" class="form-label fw-semibold">From Date *</label>
                             <input type="date" id="dateFrom" th:field="*{dateFrom}" class="form-control" required
                                    th:attr="min=${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
                                    th:classappend="${#fields.hasErrors('dateFrom')} ? 'is-invalid'">
@@ -54,7 +70,7 @@
                         </div>
 
                         <div class="col-md-3">
-                            <label for="dateTo" class="form-label fw-semibold">3b. To Date *</label>
+                            <label for="dateTo" class="form-label fw-semibold">To Date *</label>
                             <input type="date" id="dateTo" th:field="*{dateTo}" class="form-control" required
                                    th:attr="min=${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
                                    th:classappend="${#fields.hasErrors('dateTo')} ? 'is-invalid'">
@@ -62,37 +78,37 @@
                         </div>
 
                         <div class="col-md-3">
-                            <label for="startTime" class="form-label fw-semibold">4a. Start Time *</label>
+                            <label for="startTime" class="form-label fw-semibold">Start Time *</label>
                             <input type="time" id="startTime" th:field="*{startTime}" class="form-control" required
                                    th:classappend="${#fields.hasErrors('startTime')} ? 'is-invalid'">
                             <div class="invalid-feedback" th:errors="*{startTime}"></div>
                         </div>
 
                         <div class="col-md-3">
-                            <label for="endTime" class="form-label fw-semibold">4b. End Time *</label>
+                            <label for="endTime" class="form-label fw-semibold">End Time *</label>
                             <input type="time" id="endTime" th:field="*{endTime}" class="form-control" required
                                    th:classappend="${#fields.hasErrors('endTime')} ? 'is-invalid'">
                             <div class="invalid-feedback" th:errors="*{endTime}"></div>
                         </div>
 
-                        <div class="col-md-7">
-                            <label for="venue" class="form-label fw-semibold">5. Venue *</label>
-                            <input type="text" id="venue" th:field="*{venue}" class="form-control" maxlength="200" required
-                                   placeholder="e.g. BCET Main Auditorium"
-                                   th:classappend="${#fields.hasErrors('venue')} ? 'is-invalid'">
-                            <div class="invalid-feedback" th:errors="*{venue}"></div>
-                        </div>
-
-                        <div class="col-md-5">
-                            <label for="maxCapacity" class="form-label fw-semibold">6. Maximum Participants *</label>
+                        <div class="col-md-4">
+                            <label for="maxCapacity" class="form-label fw-semibold">Maximum Participants *</label>
                             <input type="number" id="maxCapacity" th:field="*{maxCapacity}" min="1" max="5000" required
                                    class="form-control" placeholder="e.g. 100"
                                    th:classappend="${#fields.hasErrors('maxCapacity')} ? 'is-invalid'">
                             <div class="invalid-feedback" th:errors="*{maxCapacity}"></div>
                         </div>
 
+                        <div class="col-md-8">
+                            <label for="registrationLink" class="form-label fw-semibold">Registration Form Link (Optional)</label>
+                            <input type="url" id="registrationLink" th:field="*{registrationLink}" class="form-control" maxlength="500"
+                                   placeholder="https://forms.gle/... (optional external registration link)"
+                                   th:classappend="${#fields.hasErrors('registrationLink')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{registrationLink}"></div>
+                        </div>
+
                         <div class="col-md-7">
-                            <label for="posterFile" class="form-label fw-semibold">7. Event Poster (JPG / PNG / WEBP, max 2 MB)</label>
+                            <label for="posterFile" class="form-label fw-semibold">Event Poster (JPG / PNG / WEBP, max 2 MB)</label>
                             <input type="file" id="posterFile" name="posterFile"
                                    accept="image/png,image/jpeg,image/webp" class="form-control">
                             <div class="form-text text-muted">Allowed: JPG, PNG, WEBP up to 2 MB.</div>

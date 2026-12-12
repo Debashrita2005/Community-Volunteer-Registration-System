@@ -103,6 +103,14 @@ public class Event {
     @Builder.Default
     private boolean autoApprove = false;
 
+    @Column(name = "event_mode", nullable = false, columnDefinition = "VARCHAR(20) DEFAULT 'OFFLINE'")
+    @Builder.Default
+    private String eventMode = "OFFLINE";
+
+    @Size(max = 500)
+    @Column(name = "registration_link", length = 500)
+    private String registrationLink;
+
     @Column(name = "qr_checkin_token", length = 64)
     private String qrCheckInToken;
 

@@ -43,6 +43,8 @@ public class EventSummaryDto {
     private EventStatus status;
     private boolean certificateEnabled;
     private boolean autoApprove;
+    private String eventMode;
+    private String registrationLink;
     private String qrCheckInToken;
     private long activeRegistrations;
     private long availableSlots;
@@ -103,6 +105,8 @@ public class EventSummaryDto {
                 .status(event.getStatus())
                 .certificateEnabled(event.isCertificateEnabled())
                 .autoApprove(event.isAutoApprove())
+                .eventMode(event.getEventMode() != null ? event.getEventMode() : "OFFLINE")
+                .registrationLink(event.getRegistrationLink())
                 .qrCheckInToken(event.getQrCheckInToken())
                 .activeRegistrations(activeRegistrations)
                 .availableSlots(remaining)

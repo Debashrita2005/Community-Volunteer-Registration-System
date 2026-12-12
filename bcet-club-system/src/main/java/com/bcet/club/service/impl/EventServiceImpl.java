@@ -170,6 +170,8 @@ public class EventServiceImpl implements EventService {
         dto.setStatus(event.getStatus());
         dto.setCertificateEnabled(event.isCertificateEnabled());
         dto.setAutoApprove(event.isAutoApprove());
+        dto.setEventMode(event.getEventMode() != null ? event.getEventMode() : "OFFLINE");
+        dto.setRegistrationLink(event.getRegistrationLink());
         return dto;
     }
 
@@ -211,6 +213,8 @@ public class EventServiceImpl implements EventService {
                 .status(dto.getStatus() != null ? dto.getStatus() : EventStatus.UPCOMING)
                 .certificateEnabled(dto.isCertificateEnabled())
                 .autoApprove(dto.isAutoApprove())
+                .eventMode(dto.getEventMode() != null && !dto.getEventMode().isBlank() ? dto.getEventMode().trim().toUpperCase() : "OFFLINE")
+                .registrationLink(dto.getRegistrationLink() != null && !dto.getRegistrationLink().isBlank() ? dto.getRegistrationLink().trim() : null)
                 .qrCheckInToken(UUID.randomUUID().toString().replace("-", "").substring(0, 16))
                 .createdBy(creator)
                 .build();
@@ -264,6 +268,8 @@ public class EventServiceImpl implements EventService {
         event.setStatus(dto.getStatus() != null ? dto.getStatus() : event.getStatus());
         event.setCertificateEnabled(dto.isCertificateEnabled());
         event.setAutoApprove(dto.isAutoApprove());
+        event.setEventMode(dto.getEventMode() != null && !dto.getEventMode().isBlank() ? dto.getEventMode().trim().toUpperCase() : "OFFLINE");
+        event.setRegistrationLink(dto.getRegistrationLink() != null && !dto.getRegistrationLink().isBlank() ? dto.getRegistrationLink().trim() : null);
 
         Event saved = eventRepository.save(event);
         if (scheduleChanged && saved.getStatus() != EventStatus.CANCELLED) {

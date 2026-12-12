@@ -64,4 +64,9 @@ public class EventFormDto {
 
     private boolean certificateEnabled = true;
     private boolean autoApprove = true;
+
+    private String eventMode = "OFFLINE";
+
+    @Size(max = 500, message = "Registration link must not exceed 500 characters")
+    private String registrationLink;
 }
