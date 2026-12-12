@@ -1,6 +1,7 @@
 package com.community.volunteer.repository;
 
 import com.community.volunteer.entity.Attendance;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,6 +15,7 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
 
     Optional<Attendance> findByRegistrationId(Long registrationId);
 
+    @EntityGraph(attributePaths = {"registration", "registration.event", "markedBy"})
     List<Attendance> findByRegistrationVolunteerIdOrderByMarkedAtDesc(Long volunteerId);
 
     List<Attendance> findByRegistrationEventId(Long eventId);

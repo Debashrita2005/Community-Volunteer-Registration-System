@@ -24,7 +24,7 @@ public class DataInitializer implements CommandLineRunner {
     @Value("${app.admin.email:admin@example.com}")
     private String adminEmail;
 
-    @Value("${app.admin.password:Admin@123}")
+    @Value("${app.admin.password:}")
     private String adminPassword;
 
     @Value("${app.admin.name:System Administrator}")
@@ -33,6 +33,10 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         String normalizedEmail = adminEmail.trim().toLowerCase();
+        if (adminPassword == null || adminPassword.isBlank()) {
+            log.warn("DEFAULT_ADMIN_PASSWORD is not configured; skipping automatic admin seed.");
+            return;
+        }
         if (!userRepository.existsByEmail(normalizedEmail)) {
             User admin = User.builder()
                     .name(adminName)

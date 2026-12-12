@@ -170,8 +170,8 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         Attendance saved = attendanceRepository.save(attendance);
         registration.setAttendance(saved);
 
-        if (event.getStatus() == EventStatus.COMPLETED && present) {
-            certificateService.issueCertificateIfEligible(registration);
+        if (event.getStatus() == EventStatus.COMPLETED) {
+            certificateService.syncCertificateForRegistration(registration);
         }
     }
 

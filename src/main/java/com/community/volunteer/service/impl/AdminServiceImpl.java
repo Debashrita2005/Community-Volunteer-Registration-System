@@ -184,6 +184,9 @@ public class AdminServiceImpl implements AdminService {
         if (reg.getEvent().getStatus() == EventStatus.CANCELLED) {
             throw new BusinessException("Cannot approve registration for a cancelled event.");
         }
+        if (reg.getEvent().getStatus() == EventStatus.COMPLETED) {
+            throw new BusinessException("Cannot approve registration for an already completed event.");
+        }
 
         // If transitioning from REJECTED back to APPROVED, verify capacity
         if (reg.getStatus() == RegistrationStatus.REJECTED) {

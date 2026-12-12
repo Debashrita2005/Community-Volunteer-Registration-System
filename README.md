@@ -97,7 +97,7 @@ mvn test
 ```
 Tests are organized into:
 - `src/test/java/com/community/volunteer/unit/` — JUnit 5 + Mockito service-layer unit tests (`RegistrationServiceImplUnitTest`, `CoordinatorServiceImplUnitTest`)
-- `src/test/java/com/community/volunteer/integration/` — Spring Boot + H2 + MockMvc integration tests (`SecurityAuthIntegrationTest`, `EventSearchCrudIntegrationTest`, `RegistrationDashboardIntegrationTest`, `CoordinatorAttendanceIntegrationTest`, `AdminDashboardReportsIntegrationTest`, `CertificateNotificationIntegrationTest`, `ErrorHandlingIntegrationTest`)
+- `src/test/java/com/community/volunteer/integration/` — Spring Boot + H2 + MockMvc integration, business rule, security audit, and end-to-end tests (`SecurityAuthIntegrationTest`, `EventSearchCrudIntegrationTest`, `RegistrationDashboardIntegrationTest`, `CoordinatorAttendanceIntegrationTest`, `AdminDashboardReportsIntegrationTest`, `CertificateNotificationIntegrationTest`, `ErrorHandlingIntegrationTest`, `BusinessRulesIntegrationTest`, `SecurityAuditIntegrationTest`, `EndToEndFlowIntegrationTest`)
 
 ---
 

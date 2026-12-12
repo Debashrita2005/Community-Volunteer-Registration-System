@@ -16,6 +16,7 @@ import com.community.volunteer.repository.EventRepository;
 import com.community.volunteer.repository.RegistrationRepository;
 import com.community.volunteer.repository.UserRepository;
 import com.community.volunteer.repository.specification.EventSpecification;
+import com.community.volunteer.service.CertificateService;
 import com.community.volunteer.service.EventService;
 import com.community.volunteer.service.NotificationService;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +25,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Implementation of EventService handling admin event lifecycle and public search/filters.
@@ -40,12 +42,26 @@ public class EventServiceImpl implements EventService {
     private final RegistrationRepository registrationRepository;
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+    private final CertificateService certificateService;
 
     @Override
     @Transactional(readOnly = true)
     public Page<EventSummaryDto> searchEvents(EventSearchCriteria criteria, Pageable pageable) {
-        return eventRepository.findAll(EventSpecification.withCriteria(criteria), pageable)
-                .map(this::toSummaryDto);
+        Page<Event> page = eventRepository.findAll(EventSpecification.withCriteria(criteria), pageable);
+        if (page.isEmpty()) {
+            return Page.empty(pageable);
+        }
+
+        List<Long> eventIds = page.getContent().stream().map(Event::getId).toList();
+        Map<Long, Long> activeCounts = registrationRepository.countActiveByEventIds(eventIds, ACTIVE_STATUSES)
+                .stream()
+                .collect(Collectors.toMap(row -> (Long) row[0], row -> (Long) row[1]));
+        Set<Long> eventsWithRegs = new HashSet<>(registrationRepository.findEventIdsWithAnyRegistration(eventIds));
+
+        return page.map(ev -> EventSummaryDto.from(
+                ev,
+                activeCounts.getOrDefault(ev.getId(), 0L),
+                eventsWithRegs.contains(ev.getId())));
     }
 
     @Override
@@ -111,6 +127,7 @@ public class EventServiceImpl implements EventService {
     public Event updateEvent(Long id, EventFormDto dto) {
         validateTimeRange(dto);
         Event event = getEventById(id);
+        EventStatus previousStatus = event.getStatus();
 
         long activeCount = getActiveRegistrationCount(id);
         if (dto.getMaxCapacity() < activeCount) {
@@ -129,7 +146,13 @@ public class EventServiceImpl implements EventService {
         event.setCoordinator(resolveCoordinator(dto.getCoordinatorId()));
         event.setDurationHours(dto.getDurationHours());
 
-        return eventRepository.save(event);
+        Event saved = eventRepository.save(event);
+        if (previousStatus != EventStatus.CANCELLED && saved.getStatus() == EventStatus.CANCELLED) {
+            notifyEventCancelled(saved);
+        } else if (previousStatus != EventStatus.COMPLETED && saved.getStatus() == EventStatus.COMPLETED) {
+            certificateService.issueCertificatesForCompletedEvent(saved.getId());
+        }
+        return saved;
     }
 
     @Override
@@ -141,8 +164,11 @@ public class EventServiceImpl implements EventService {
         }
         event.setStatus(EventStatus.CANCELLED);
         eventRepository.save(event);
+        notifyEventCancelled(event);
+    }
 
-        List<Registration> registrations = registrationRepository.findByEventIdOrderByRegisteredAtDesc(id);
+    private void notifyEventCancelled(Event event) {
+        List<Registration> registrations = registrationRepository.findByEventIdOrderByRegisteredAtDesc(event.getId());
         for (Registration reg : registrations) {
             if (reg.getStatus() == RegistrationStatus.PENDING || reg.getStatus() == RegistrationStatus.APPROVED) {
                 notificationService.notifyUser(

@@ -93,7 +93,7 @@ class CoordinatorServiceImplUnitTest {
         verify(attendanceRepository).save(captor.capture());
         assertThat(captor.getValue().isPresent()).isTrue();
         assertThat(captor.getValue().getHoursCompleted()).isEqualTo(4.0);
-        verify(certificateService).issueCertificateIfEligible(approvedReg);
+        verify(certificateService).syncCertificateForRegistration(approvedReg);
     }
 
     @Test
@@ -110,7 +110,7 @@ class CoordinatorServiceImplUnitTest {
         verify(attendanceRepository).save(captor.capture());
         assertThat(captor.getValue().isPresent()).isFalse();
         assertThat(captor.getValue().getHoursCompleted()).isEqualTo(0.0);
-        verify(certificateService, never()).issueCertificateIfEligible(any());
+        verify(certificateService).syncCertificateForRegistration(approvedReg);
     }
 
     @Test

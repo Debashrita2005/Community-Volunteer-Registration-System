@@ -8,7 +8,9 @@ import com.community.volunteer.security.CustomUserDetails;
 import com.community.volunteer.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -56,7 +58,13 @@ public class ProfileController {
             return "profile/index";
         }
 
-        userService.updateProfile(principal.getId(), profileDto);
+        User updated = userService.updateProfile(principal.getId(), profileDto);
+        CustomUserDetails refreshed = new CustomUserDetails(updated);
+        var currentAuth = SecurityContextHolder.getContext().getAuthentication();
+        if (currentAuth != null) {
+            SecurityContextHolder.getContext().setAuthentication(
+                    new UsernamePasswordAuthenticationToken(refreshed, currentAuth.getCredentials(), refreshed.getAuthorities()));
+        }
         redirectAttributes.addFlashAttribute("successMessage", "Profile updated successfully.");
         return "redirect:/profile";
     }

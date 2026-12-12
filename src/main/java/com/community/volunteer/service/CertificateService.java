@@ -12,6 +12,8 @@ public interface CertificateService {
 
     void issueCertificateIfEligible(Registration registration);
 
+    void syncCertificateForRegistration(Registration registration);
+
     void issueCertificatesForCompletedEvent(Long eventId);
 
     List<CertificateViewDto> getVolunteerCertificates(Long volunteerId);

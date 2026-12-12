@@ -4,7 +4,6 @@ import com.community.volunteer.dto.CertificateViewDto;
 import com.community.volunteer.dto.VolunteerDashboardDto;
 import com.community.volunteer.exception.BusinessException;
 import com.community.volunteer.exception.DuplicateResourceException;
-import com.community.volunteer.exception.UnauthorizedAccessException;
 import com.community.volunteer.security.CustomUserDetails;
 import com.community.volunteer.service.CertificateService;
 import com.community.volunteer.service.RegistrationService;
@@ -91,7 +90,7 @@ public class VolunteerController {
         try {
             registrationService.cancelRegistration(principal.getId(), registrationId);
             redirectAttributes.addFlashAttribute("successMessage", "Your registration has been cancelled.");
-        } catch (BusinessException | UnauthorizedAccessException ex) {
+        } catch (BusinessException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         if (eventId != null) {

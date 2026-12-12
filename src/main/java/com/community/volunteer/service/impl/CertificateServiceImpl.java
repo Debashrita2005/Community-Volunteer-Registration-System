@@ -73,6 +73,34 @@ public class CertificateServiceImpl implements CertificateService {
 
     @Override
     @Transactional
+    public void syncCertificateForRegistration(Registration registration) {
+        if (registration == null || registration.getEvent() == null || registration.getVolunteer() == null) {
+            return;
+        }
+        Event event = registration.getEvent();
+        if (event.getStatus() != EventStatus.COMPLETED) {
+            return;
+        }
+        Attendance attendance = registration.getAttendance();
+        var existingOpt = certificateRepository.findByVolunteerIdAndEventId(
+                registration.getVolunteer().getId(), event.getId());
+
+        if (registration.getStatus() != RegistrationStatus.APPROVED || attendance == null || !attendance.isPresent()) {
+            existingOpt.ifPresent(certificateRepository::delete);
+            return;
+        }
+
+        if (existingOpt.isPresent()) {
+            Certificate cert = existingOpt.get();
+            cert.setHours(attendance.getHoursCompleted());
+            certificateRepository.save(cert);
+        } else {
+            issueCertificateIfEligible(registration);
+        }
+    }
+
+    @Override
+    @Transactional
     public void issueCertificatesForCompletedEvent(Long eventId) {
         List<Registration> approvedRegs =
                 registrationRepository.findByEventIdAndStatus(eventId, RegistrationStatus.APPROVED);

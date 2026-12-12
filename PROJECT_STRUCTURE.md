@@ -69,11 +69,14 @@ Community-Volunteer-Registration-System/
             │   └── RegistrationServiceImplUnitTest.java
             └── integration/                         # End-to-end Spring Boot + H2 + MockMvc tests
                 ├── AdminDashboardReportsIntegrationTest.java
+                ├── BusinessRulesIntegrationTest.java
                 ├── CertificateNotificationIntegrationTest.java
                 ├── CoordinatorAttendanceIntegrationTest.java
+                ├── EndToEndFlowIntegrationTest.java
                 ├── ErrorHandlingIntegrationTest.java
                 ├── EventSearchCrudIntegrationTest.java
                 ├── RegistrationDashboardIntegrationTest.java
+                ├── SecurityAuditIntegrationTest.java
                 └── SecurityAuthIntegrationTest.java
 ```
 
