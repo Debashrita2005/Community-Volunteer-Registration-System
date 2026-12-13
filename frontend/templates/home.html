@@ -8,20 +8,40 @@
 <main class="container">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <div class="bcet-hero p-4 p-md-5 mb-5">
+    <div class="bcet-hero p-4 p-md-5 mb-4">
         <div class="col-lg-9 position-relative">
-            <span class="badge bg-primary mb-3 px-3 py-2">Bengal College of Engineering &amp; Technology, Durgapur</span>
-            <h1 class="display-5 fw-bold mb-3">BCET Clubs &amp; Student Societies</h1>
+            <span class="badge bg-primary mb-3 px-3 py-2">BCET Volunteer Hub &middot; Serve. Track. Get Certified.</span>
+            <h1 class="display-5 fw-bold mb-3">Neighborhood action, organized together.</h1>
             <p class="lead mb-4">
-                Discover campus innovation, coding, robotics, cybersecurity, and social service communities.
-                Tap any club below to explore hosted events, check seat availability, and register in one click.
+                Join verified community drives—from blood donation camps and tree plantations to cleanliness drives
+                and educational campaigns—and earn QR-verified certificates for every hour served.
             </p>
             <div class="d-flex flex-wrap gap-2">
-                <a th:href="@{/clubs}" class="btn btn-primary btn-lg px-4">
-                    <i class="bi bi-grid-fill me-2"></i>Explore All Clubs
+                <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-primary btn-lg px-4">
+                    <i class="bi bi-person-plus-fill me-2"></i>Volunteer Now
                 </a>
-                <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-outline-primary btn-lg px-4">Sign Up</a>
-                <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-light btn-lg px-4">Sign In</a>
+                <a th:href="@{/events}" class="btn btn-outline-primary btn-lg px-4">
+                    <i class="bi bi-calendar2-event me-2"></i>Explore Events
+                </a>
+                <a th:href="@{/clubs}" class="btn btn-light btn-lg px-4">Official Clubs</a>
+            </div>
+            <div class="row g-3 mt-4 pt-3 border-top">
+                <div class="col-6 col-md-3">
+                    <div class="h4 fw-bold text-primary mb-0" th:text="${totalVolunteers}">0</div>
+                    <div class="small text-muted">Active Volunteers</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="h4 fw-bold text-primary mb-0" th:text="${totalHours}">0</div>
+                    <div class="small text-muted">Verified Hours</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="h4 fw-bold text-primary mb-0" th:text="${totalDrivesCompleted}">0</div>
+                    <div class="small text-muted">Drives Completed</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="h4 fw-bold text-primary mb-0" th:text="${totalCertificates}">0</div>
+                    <div class="small text-muted">Certificates Issued</div>
+                </div>
             </div>
         </div>
     </div>

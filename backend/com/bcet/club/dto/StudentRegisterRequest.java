@@ -44,4 +44,20 @@ public class StudentRegisterRequest {
 
     @NotBlank(message = "Please confirm your password")
     private String confirmPassword;
+
+    @jakarta.validation.constraints.Min(value = 16, message = "Age must be at least 16")
+    @jakarta.validation.constraints.Max(value = 100, message = "Age must be at most 100")
+    private Integer age;
+
+    @Size(max = 255, message = "Address must not exceed 255 characters")
+    private String address;
+
+    @Size(max = 300, message = "Skills must not exceed 300 characters")
+    private String skills;
+
+    @Size(max = 300, message = "Interests must not exceed 300 characters")
+    private String interests;
+
+    @Size(max = 200, message = "Availability must not exceed 200 characters")
+    private String availability;
 }
