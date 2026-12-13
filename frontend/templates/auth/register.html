@@ -48,7 +48,7 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label for="rollNumber" class="form-label">College Roll Number</label>
+                                <label id="rollNumberLabel" for="rollNumber" class="form-label">College Roll Number</label>
                                 <input type="text" id="rollNumber" th:field="*{rollNumber}" class="form-control"
                                        th:classappend="${#fields.hasErrors('rollNumber')} ? 'is-invalid'"
                                        placeholder="BCET-CSE-24-001">
@@ -157,6 +157,8 @@
         const yearGroup = document.getElementById('studentYearGroup');
         const sectionGroup = document.getElementById('studentSectionGroup');
         const submitBtn = document.getElementById('registerSubmitBtn');
+        const rollNumberLabel = document.getElementById('rollNumberLabel');
+        const rollNumberInput = document.getElementById('rollNumber');
 
         accountType.value = role;
         if (role === 'ADMIN') {
@@ -166,6 +168,8 @@
             btnStudent.classList.add('btn-light', 'border-0');
             yearGroup.classList.add('d-none');
             sectionGroup.classList.add('d-none');
+            rollNumberLabel.textContent = 'Employee ID';
+            rollNumberInput.placeholder = 'BCET-EMP-001';
             submitBtn.textContent = 'Create Admin Account';
         } else {
             btnStudent.classList.remove('btn-light', 'border-0');
@@ -174,6 +178,8 @@
             btnAdmin.classList.add('btn-light', 'border-0');
             yearGroup.classList.remove('d-none');
             sectionGroup.classList.remove('d-none');
+            rollNumberLabel.textContent = 'College Roll Number';
+            rollNumberInput.placeholder = 'BCET-CSE-24-001';
             submitBtn.textContent = 'Create Student Account';
         }
     }
