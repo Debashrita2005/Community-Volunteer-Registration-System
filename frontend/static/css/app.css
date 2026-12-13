@@ -140,10 +140,11 @@ p, label, td, th, .form-label, .card-title, .card-text {
 }
 
 .bcet-navbar .nav-link {
-    color: rgba(250, 247, 242, 0.88) !important;
-    font-weight: 500;
+    color: rgba(250, 247, 242, 0.94) !important;
+    font-weight: 700;
     font-size: 0.89rem;
-    padding: 0.4rem 0.8rem !important;
+    white-space: nowrap;
+    padding: 0.4rem 0.7rem !important;
     border-radius: 9999px;
     transition: background-color 0.2s var(--apple-ease), color 0.2s ease;
 }
