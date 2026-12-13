@@ -85,9 +85,6 @@
                         <a class="nav-link" th:href="@{/admin/students}">Students</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasRole('SUPER_ADMIN')">
-                        <a class="nav-link" th:href="@{/admin/reports}">Reports</a>
-                    </li>
-                    <li class="nav-item" sec:authorize="hasRole('SUPER_ADMIN')">
                         <a class="nav-link" th:href="@{/admin/certificate-settings}">Cert Settings</a>
                     </li>
                 </ul>
