@@ -2,28 +2,61 @@
 
 > **Serve. Track. Get Certified.**
 
-A full-stack **Community Volunteer Registration & Event Management System** built with **Java 17** and **Spring Boot 3.4.3** for **Bengal College of Engineering & Technology (BCET), Durgapur**. Volunteers can register, explore community service drives, apply for or withdraw from events, track attendance hours, submit feedback, and download QR-verified participation certificates. Administrators can manage volunteers, approve/reject applications, host and complete events, record attendance, configure certificate templates, issue certificates, and export rosters.
+![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.3-brightgreen?logo=springboot&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-3.9+-blue?logo=apachemaven&logoColor=white)
+![Database](https://img.shields.io/badge/PostgreSQL%20%7C%20H2-JPA-336791?logo=postgresql&logoColor=white)
+![Railway](https://img.shields.io/badge/Deployed%20on-Railway-0B0D0E?logo=railway&logoColor=white)
 
-- **Live Deployment (Railway):** https://community-volunteer-registration-system-production.up.railway.app/
-- **Repository:** https://github.com/Debashrita2005/Community-Volunteer-Registration-System
+**BCET Volunteer Hub** is a full-stack, server-rendered **Community Volunteer Registration & Event Management Platform** built for **Bengal College of Engineering & Technology (BCET), Durgapur**. It streamlines how students discover and join community service initiatives—such as blood donation camps, tree plantations, cleanliness drives, and educational campaigns—while giving administrators end-to-end control over event hosting, application approvals, attendance tracking, participation hours, and QR-verified PDF certificate issuance.
+
+- **Live Application:** https://community-volunteer-registration-system-production.up.railway.app/
+- **Source Repository:** https://github.com/Debashrita2005/Community-Volunteer-Registration-System
 
 ---
 
-## Key Features
+## Why BCET Volunteer Hub?
 
-| Area | Capabilities |
+Managing campus and community volunteering through spreadsheets, paper sign-in sheets, and manual certificate design leads to duplicate registrations, lost attendance records, and unverified certificates. **BCET Volunteer Hub** solves this in a single, unified Java/Spring Boot platform:
+
+1. **Centralized Discovery:** Volunteers browse upcoming drives with real-time seat availability and multi-criteria filtering (keyword, category, location, and date range).
+2. **Accountable Participation:** Every registration is tracked from `APPLIED` through `APPROVED`, `ATTENDED`, and `COMPLETED`, with automatic duplicate and capacity checks.
+3. **Verified Impact:** Administrators record Present/Absent attendance and exact participation hours, which roll up directly to each volunteer's profile.
+4. **Tamper-Evident Certification:** Upon event completion, OpenPDF generates A4 landscape certificates embedded with a unique Certificate ID and a ZXing QR code that resolves to the public `/verify` endpoint.
+
+---
+
+## Core Features
+
+| Module | Capabilities |
 | :--- | :--- |
-| **Home Page** | Civic hero, live impact counters, upcoming community drives, service tracks, and direct registration CTA |
-| **Volunteer Registration** | Full name, age, email, phone, address, skills, interests, availability, department/year/roll number, and profile photo upload (`.jpg`/`.jpeg`) |
-| **Role-Based Auth** | Separate **Student/Volunteer** and **Admin** login & signup flows (Admin uses **Employee ID**), BCrypt password hashing, CSRF protection, and password show/hide toggle |
-| **Volunteer Dashboard** | View/edit profile, track participation status (`APPLIED`, `APPROVED`, `REJECTED`, `WITHDRAWN`, `ATTENDED`, `COMPLETED`), total hours, and downloadable certificates |
-| **Event Management** | Create, update, start, complete, and delete drives across categories: *Blood Donation*, *Tree Plantation*, *Cleanliness Drive*, *Educational Campaign*, and *Other* |
-| **Event Registration** | Apply for or withdraw from upcoming events with duplicate-registration prevention and seat capacity limits |
-| **Search & Filter** | Filter events by keyword, category, location/venue, and date range with URL-preserved filters and pagination |
+| **Home Page** | Civic hero section, live impact counters, upcoming community drives, service tracks, and direct registration CTA |
+| **Volunteer Registration** | Full name, age, email, phone, address, skills, interests, availability, department, year, college roll number, and `.jpg`/`.jpeg` profile photo upload |
+| **Role-Based Authentication** | Separate **Student/Volunteer** and **Admin** login & signup flows (Admin registration uses **Employee ID**), BCrypt password hashing, CSRF protection, and password visibility toggle |
+| **Volunteer Dashboard** | View/edit profile, track participation status (`APPLIED`, `APPROVED`, `REJECTED`, `WITHDRAWN`, `ATTENDED`, `COMPLETED`), monitor total hours, and download certificates |
+| **Event Management** | Create, update, start, complete, and delete drives across *Blood Donation*, *Tree Plantation*, *Cleanliness Drive*, *Educational Campaign*, and *Other* |
+| **Event Registration** | Apply for or withdraw from upcoming events with duplicate-registration prevention and seat capacity enforcement |
+| **Search & Filter** | Filter drives by keyword, category, venue/location, and date range with URL-preserved state and pagination |
 | **Admin Dashboard** | Manage volunteers, approve/reject registrations, host/manage events, review event/club requests, and export rosters to CSV |
-| **Attendance & Hours** | Record Present/Absent status and participation hours per volunteer per event; hours roll up to volunteer profiles |
-| **Feedback System** | Volunteers submit 1–5 star ratings and comments after completing an event; visible to administrators |
-| **Certificate Generation** | OpenPDF A4 landscape PDF certificates with customizable college logo/signatories, unique Certificate ID, and ZXing QR code linking to `/verify` |
+| **Attendance & Hours** | Record Present/Absent status and participation hours per volunteer per event; totals roll up to volunteer profiles |
+| **Feedback System** | Volunteers submit 1–5 star ratings and written feedback after completing an event; visible to administrators |
+| **Certificate Generation** | OpenPDF A4 landscape PDF certificates with customizable college logo, Principal & Coordinator signatories, unique Certificate ID, and ZXing QR code linking to `/verify` |
+
+---
+
+## User Journeys
+
+### Volunteer Journey
+1. **Register & Complete Profile:** Sign up as a Student/Volunteer with contact details, skills, interests, availability, and a `.jpg`/`.jpeg` profile photo.
+2. **Explore & Apply:** Filter upcoming community drives by category, location, or date and apply for open shifts.
+3. **Participate & Track:** View approval status on the Volunteer Dashboard and attend the drive.
+4. **Get Certified & Review:** Once marked Present and the event is completed, download the personalized QR-verified PDF certificate and submit event feedback.
+
+### Administrator Journey
+1. **Sign Up & Configure:** Register as an Admin using an **Employee ID** and configure institutional branding, college logo, and signatory details in **Cert Settings**.
+2. **Host & Manage Events:** Create community drives with category, venue, date/time, capacity, and approval mode.
+3. **Approve & Record Attendance:** Review volunteer applications, mark Present/Absent attendance with hours, and mark the event as **Completed**.
+4. **Issue & Export:** Issue certificates to attended volunteers and export event rosters to CSV.
 
 ---
 
@@ -67,6 +100,15 @@ flowchart TD
 
 ---
 
+## Security & Data Integrity
+
+- **Authentication & Passwords:** Spring Security form-based authentication with `BCryptPasswordEncoder` and role-based route protection (`ROLE_STUDENT` / `ROLE_ADMIN`).
+- **CSRF Protection:** Enabled across all state-changing forms and actions.
+- **Input Validation:** Bean Validation (`@Valid`) on registration, event creation, and feedback forms.
+- **Business Guards:** Prevents duplicate event registrations, enforces seat limits, blocks attendance marking on unstarted events, and restricts certificate issuance to attended/completed participants.
+
+---
+
 ## Project Structure
 
 ```text
@@ -104,9 +146,16 @@ mvn test
 
 ---
 
-## Deployment (Railway)
+## Environment Variables & Deployment (Railway)
 
-The application is configured for **Railway** using environment variables (`DATABASE_URL` / `PG*` for PostgreSQL, `PORT` for Tomcat binding, and `APP_BASE_URL` for QR verification links):
+| Variable | Purpose |
+| :--- | :--- |
+| `PORT` | HTTP port bound by embedded Tomcat on Railway |
+| `DATABASE_URL` / `PG*` | PostgreSQL connection credentials |
+| `APP_BASE_URL` | Base URL embedded in certificate QR verification links |
+| `SPRING_PROFILES_ACTIVE` | Active Spring profile (`prod` on Railway, `h2` locally) |
+
+Deploy directly with the Railway CLI:
 
 ```bash
 railway up --detach
