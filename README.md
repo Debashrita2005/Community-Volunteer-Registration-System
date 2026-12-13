@@ -14,13 +14,18 @@ The **BCET Campus Management System** is a full-stack web application built with
 
 ## Key Features
 
+- **Official BCET Clubs Directory**: Showcases **Robonixx**, **GDG on BCET**, **Cyber Cell**, **Code Vision**, and **NSS** with official logos, descriptions, and dynamic event visibility.
 - **Role-Based Access Control (RBAC)**:
-  - **Student**: Sign up/sign in, browse official clubs & events, register/cancel, view dashboard, submit event/club proposals, and download PDF certificates.
-  - **Club Head**: Manage their club's events, approve/reject registrations, mark attendance (including QR check-in), mark events completed, and export participant CSVs.
+  - **Student**: Sign up/sign in with college details, browse clubs & events, register or cancel, track attendance, submit event/club proposals, and download PDF certificates.
+  - **Club Head**: Manage their club's events, approve/reject registrations, mark attendance (manual or QR check-in), mark events completed, and export participant CSVs.
   - **Super Admin**: Manage clubs, assign Club Heads, host/manage any event, approve/reject student proposals, manage students, configure certificate branding, view Chart.js analytics, and export college-wide CSV reports.
-- **Certificates & QR Verification**: A4 landscape PDF certificates (OpenPDF) with embedded QR codes (ZXing) and a public `/verify/{certificateNumber}` verification endpoint.
-- **CSV Export**: UTF-8 with BOM, proper escaping (OpenCSV), and CSV-injection protection.
-- **UI/UX**: Apple-inspired Maroon & Beige theme with responsive Bootstrap 5 layout and password visibility toggles.
+- **Host an Event & Poster Upload**: Supports multi-day events (`dateFrom` / `dateTo`), online/offline mode, optional external registration form links, seat capacity limits, and validated poster uploads (JPG/PNG/WEBP, max 2 MB) with live preview.
+- **Automated Registration & Attendance Rules**: Prevents duplicate registrations, enforces capacity and deadline checks, supports auto/manual approval, and triggers in-app notifications & scheduled reminders.
+- **Student Event & Club Proposals**: Students can request new events or clubs, which are reviewed and approved/rejected by the Super Admin before going live.
+- **Certificates & Public QR Verification**: Generates A4 landscape PDF certificates (OpenPDF) with embedded QR codes (ZXing) and a public `/verify/{certificateNumber}` endpoint for instant authenticity checks.
+- **CSV Reports & Injection Protection**: Exports UTF-8 with BOM CSVs (OpenCSV) for Excel compatibility with formula-injection protection and role-based download restrictions.
+- **Security & Performance**: BCrypt password hashing, CSRF protection, IDOR prevention, Thymeleaf template caching, GZIP compression, and browser asset caching.
+- **UI/UX**: Apple-inspired Maroon & Beige theme with responsive Bootstrap 5 layout, bold single-line navigation, and password visibility toggles.
 
 ---
 
