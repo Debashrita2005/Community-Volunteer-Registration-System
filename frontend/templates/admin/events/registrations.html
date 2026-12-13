@@ -11,9 +11,16 @@
         <a th:href="@{${backUrl}}" class="text-decoration-none fw-semibold">
             <i class="bi bi-arrow-left me-1"></i>Back to Manage Events
         </a>
-        <a th:href="@{${csvUrl}}" class="btn btn-primary btn-sm fw-semibold">
-            <i class="bi bi-download me-1"></i>Download CSV
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <form th:action="@{/admin/events/{id}/complete-and-issue(id=${event.id})}" method="post" class="m-0">
+                <button type="submit" class="btn btn-success btn-sm fw-semibold">
+                    <i class="bi bi-award me-1"></i>Complete &amp; Issue Certificates
+                </button>
+            </form>
+            <a th:href="@{${csvUrl}}" class="btn btn-primary btn-sm fw-semibold">
+                <i class="bi bi-download me-1"></i>Download CSV
+            </a>
+        </div>
     </div>
 
     <div class="card p-4 mb-4">
@@ -98,10 +105,22 @@
                     </td>
                     <td class="small" th:text="${#temporals.format(reg.registeredAt, 'dd MMM yyyy, HH:mm')}">Date</td>
                     <td>
-                        <span class="badge"
-                              th:classappend="${reg.attendancePresent == null} ? 'bg-secondary' :
-                                              (${reg.attendancePresent} ? 'bg-primary' : 'bg-danger')"
-                              th:text="${reg.attendanceLabel}">Not marked</span>
+                        <div class="d-flex flex-wrap align-items-center gap-1">
+                            <span class="badge"
+                                  th:classappend="${reg.attendancePresent == null} ? 'bg-secondary' :
+                                                  (${reg.attendancePresent} ? 'bg-primary' : 'bg-danger')"
+                                  th:text="${reg.attendanceLabel}">Not marked</span>
+                            <form th:if="${reg.status.name() == 'APPROVED'}"
+                                  th:action="@{/admin/events/{id}/registrations/{regId}/attendance(id=${event.id}, regId=${reg.id}, present=true)}"
+                                  method="post" class="m-0">
+                                <button type="submit" class="btn btn-outline-primary btn-sm py-0 px-2" title="Mark Present">Present</button>
+                            </form>
+                            <form th:if="${reg.status.name() == 'APPROVED'}"
+                                  th:action="@{/admin/events/{id}/registrations/{regId}/attendance(id=${event.id}, regId=${reg.id}, present=false)}"
+                                  method="post" class="m-0">
+                                <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" title="Mark Absent">Absent</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 </tbody>

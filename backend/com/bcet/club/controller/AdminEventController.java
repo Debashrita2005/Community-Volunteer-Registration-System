@@ -249,6 +249,30 @@ public class AdminEventController {
                 .body(csv);
     }
 
+    @PostMapping("/{id}/registrations/{regId}/attendance")
+    public String markSingleAttendance(
+            @PathVariable Long id,
+            @PathVariable Long regId,
+            @RequestParam boolean present,
+            @AuthenticationPrincipal CustomUserDetails principal,
+            RedirectAttributes redirectAttributes) {
+        operationsService.markAttendance(id, principal.getId(), true, regId, present);
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Attendance marked as " + (present ? "Present" : "Absent") + ".");
+        return "redirect:/admin/events/" + id + "/registrations";
+    }
+
+    @PostMapping("/{id}/complete-and-issue")
+    public String completeAndIssueCertificates(
+            @PathVariable Long id,
+            @AuthenticationPrincipal CustomUserDetails principal,
+            RedirectAttributes redirectAttributes) {
+        operationsService.completeEvent(id, principal.getId(), true);
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Event marked COMPLETED and certificates issued to all present volunteers.");
+        return "redirect:/admin/events/" + id + "/registrations";
+    }
+
     private void populateOptions(Model model) {
         model.addAttribute("clubs", clubService.getActiveClubs());
         model.addAttribute("categories", EventCategory.values());
