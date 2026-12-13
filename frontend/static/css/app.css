@@ -495,3 +495,80 @@ h1, h2, h3, h4, h5, h6, .font-display {
   line-height: 1 !important;
   vertical-align: middle;
 }
+
+/* Exact Stitch Color Overrides */
+.bcet-top-strip {
+  background: var(--color-primary) !important;
+  height: 3px;
+}
+
+.bcet-navbar {
+  background: var(--color-surface-container-lowest) !important;
+  border-bottom: 1px solid var(--color-outline-variant) !important;
+  box-shadow: none !important;
+}
+
+.bcet-navbar .navbar-brand,
+.bcet-navbar .nav-link,
+.bcet-navbar .navbar-text {
+  color: var(--color-on-surface) !important;
+}
+
+.bcet-navbar .nav-link:hover,
+.bcet-navbar .nav-link:focus {
+  background-color: var(--color-surface-container-low) !important;
+  color: var(--color-primary) !important;
+}
+
+.bcet-footer {
+  background: var(--color-surface-container-lowest) !important;
+  color: var(--color-on-surface-variant) !important;
+  border-top: 1px solid var(--color-outline-variant) !important;
+}
+
+.bcet-footer strong,
+.bcet-footer .text-light {
+  color: var(--color-on-surface) !important;
+}
+
+.bcet-footer .btn {
+  color: var(--color-on-surface-variant) !important;
+  border-color: var(--color-outline-variant) !important;
+}
+
+.bcet-footer .btn:hover {
+  color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+
+.btn-primary,
+.bg-primary {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-on-primary) !important;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-container) !important;
+  border-color: var(--color-primary-container) !important;
+}
+
+.btn-outline-primary {
+  color: var(--color-primary) !important;
+  border-color: var(--color-outline-variant) !important;
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--color-primary-tint) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-on-primary-tint) !important;
+}
+
+.text-primary {
+  color: var(--color-primary) !important;
+}
+
+.bcet-hero {
+  background: var(--color-surface-container-lowest) !important;
+  border: 1px solid var(--color-outline-variant) !important;
+}
