@@ -1,4 +1,4 @@
-# BCET Campus Management System
+# Community Volunteer Registration System
 
 **Bengal College of Engineering and Technology (BCET), Durgapur** — Official Club & Event Management Portal.
 
@@ -8,7 +8,7 @@
 
 ## Overview
 
-The **BCET Campus Management System** is a full-stack web application built with **Java 17, Spring Boot 3, Spring Security, Spring Data JPA, Thymeleaf, and MySQL**. It provides a unified portal for BCET students to discover official campus clubs (**Robonixx**, **GDG on BCET**, **Cyber Cell**, **Code Vision**, **NSS**), register for events, track attendance, and download QR-verified PDF participation certificates.
+The **Community Volunteer Registration System** is a full-stack web application built with **Java 17, Spring Boot 3, Spring Security, Spring Data JPA, Thymeleaf, and MySQL**. It provides a unified portal for BCET students to discover official campus clubs (**Robonixx**, **GDG on BCET**, **Cyber Cell**, **Code Vision**, **NSS**), register for events, track attendance, and download QR-verified PDF participation certificates.
 
 ---
 

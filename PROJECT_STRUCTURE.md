@@ -1,4 +1,4 @@
-# Project Structure — BCET Campus Management System
+# Project Structure — Community Volunteer Registration System
 
 This repository follows the standard **Spring Boot + Maven** layout so it builds and deploys cleanly on Railway and local environments, with clear separation between **Backend**, **Auth & Security**, **Frontend**, **Database**, and **Tests**.
 
