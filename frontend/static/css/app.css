@@ -629,3 +629,12 @@ h1, h2, h3, h4, h5, h6, .font-display {
   border-color: var(--color-primary) !important;
   color: var(--color-primary) !important;
 }
+
+/* Compact Admin Navbar Tabs so all fit on a single screen without horizontal scroll */
+.bcet-navbar .navbar-nav {
+  gap: 0.15rem !important;
+}
+.bcet-navbar .nav-link {
+  font-size: 0.82rem !important;
+  padding: 0.35rem 0.55rem !important;
+}
