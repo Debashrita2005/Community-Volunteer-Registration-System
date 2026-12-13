@@ -75,14 +75,17 @@ public class CertificatePdfGenerator {
             titleCell.addElement(subP);
 
             Paragraph clubP = new Paragraph(
-                    "ORGANIZED BY " + event.getClub().getName().toUpperCase(),
+                    "ORGANIZED BY " + (event.getClub() != null ? event.getClub().getName().toUpperCase() : "BCET VOLUNTEER HUB"),
                     FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, PRIMARY_BLUE));
             clubP.setAlignment(Element.ALIGN_CENTER);
             clubP.setSpacingBefore(6f);
             titleCell.addElement(clubP);
             header.addCell(titleCell);
 
-            header.addCell(buildLogoCell(event.getClub().getLogoPath(), event.getClub().getCode(), Element.ALIGN_RIGHT));
+            header.addCell(buildLogoCell(
+                    event.getClub() != null ? event.getClub().getLogoPath() : null,
+                    event.getClub() != null ? event.getClub().getCode() : "BCET",
+                    Element.ALIGN_RIGHT));
             document.add(header);
 
             // Certificate Headline
@@ -126,7 +129,7 @@ public class CertificatePdfGenerator {
                     "for successfully participating in \"%s\" (%s) hosted by %s on %s at %s.",
                     event.getTitle(),
                     event.getCategory().getDisplayName(),
-                    event.getClub().getName(),
+                    event.getClub() != null ? event.getClub().getName() : "BCET Volunteer Hub",
                     formattedDateRange,
                     event.getVenue()
             );
