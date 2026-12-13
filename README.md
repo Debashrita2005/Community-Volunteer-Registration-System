@@ -1,128 +1,113 @@
-# BCET Volunteer Hub
+# BCET Volunteer Hub — Community Volunteer Registration System
 
-**Serve. Track. Get Certified.** — Bengal College of Engineering and Technology (BCET), Durgapur.
+> **Serve. Track. Get Certified.**
 
-🌐 **Live Demo:** [https://community-volunteer-registration-system-production.up.railway.app/](https://community-volunteer-registration-system-production.up.railway.app/)
+A full-stack **Community Volunteer Registration & Event Management System** built with **Java 17** and **Spring Boot 3.4.3** for **Bengal College of Engineering & Technology (BCET), Durgapur**. Volunteers can register, explore community service drives, apply for or withdraw from events, track attendance hours, submit feedback, and download QR-verified participation certificates. Administrators can manage volunteers, approve/reject applications, host and complete events, record attendance, configure certificate templates, issue certificates, and export rosters.
 
----
-
-## Overview
-
-The **BCET Volunteer Hub** is a full-stack web application built with **Java 17, Spring Boot 3.4.3, Spring Security, Spring Data JPA, Thymeleaf, and MySQL**. It provides a unified portal for BCET volunteers to register, discover campus drives & clubs (**Robonixx**, **GDG on BCET**, **Cyber Cell**, **Code Vision**, **NSS**), track attendance & hours, submit feedback, and download QR-verified PDF certificates.
+- **Live Deployment (Railway):** https://community-volunteer-registration-system-production.up.railway.app/
+- **Repository:** https://github.com/Debashrita2005/Community-Volunteer-Registration-System
 
 ---
 
 ## Key Features
 
-- **Official BCET Clubs Directory**: Showcases **Robonixx**, **GDG on BCET**, **Cyber Cell**, **Code Vision**, and **NSS** with official logos, descriptions, and dynamic event visibility.
-- **Role-Based Access Control (RBAC)**:
-  - **Student**: Sign up/sign in with college details, browse clubs & events, register or cancel, track attendance, submit event/club proposals, and download PDF certificates.
-  - **Club Head**: Manage their club's events, approve/reject registrations, mark attendance (manual or QR check-in), mark events completed, and export participant CSVs.
-  - **Super Admin**: Manage clubs, assign Club Heads, host/manage any event, approve/reject student proposals, manage students, configure certificate branding, view Chart.js analytics, and export college-wide CSV reports.
-- **Host an Event & Poster Upload**: Supports multi-day events (`dateFrom` / `dateTo`), online/offline mode, optional external registration form links, seat capacity limits, and validated poster uploads (JPG/PNG/WEBP, max 2 MB) with live preview.
-- **Automated Registration & Attendance Rules**: Prevents duplicate registrations, enforces capacity and deadline checks, supports auto/manual approval, and triggers in-app notifications & scheduled reminders.
-- **Student Event & Club Proposals**: Students can request new events or clubs, which are reviewed and approved/rejected by the Super Admin before going live.
-- **Certificates & Public QR Verification**: Generates A4 landscape PDF certificates (OpenPDF) with embedded QR codes (ZXing) and a public `/verify/{certificateNumber}` endpoint for instant authenticity checks.
-- **CSV Reports & Injection Protection**: Exports UTF-8 with BOM CSVs (OpenCSV) for Excel compatibility with formula-injection protection and role-based download restrictions.
-- **Security & Performance**: BCrypt password hashing, CSRF protection, IDOR prevention, Thymeleaf template caching, GZIP compression, and browser asset caching.
-- **UI/UX**: Apple-inspired Maroon & Beige theme with responsive Bootstrap 5 layout, bold single-line navigation, and password visibility toggles.
-
----
-
-## Tech Stack
-
-| Layer | Technology |
+| Area | Capabilities |
 | :--- | :--- |
-| **Backend** | Java 17, Spring Boot 3.4.3, Spring Web (MVC), Spring Validation |
-| **Security & Auth** | Spring Security 6, BCrypt Password Hashing, Role-Based Redirects |
-| **Database** | Spring Data JPA (Hibernate), MySQL 8 (Production), H2 (Local Dev) |
-| **Frontend** | Thymeleaf, Bootstrap 5, Chart.js, Custom CSS (`app.css`) |
-| **Documents & Exports** | OpenPDF (Certificates), ZXing (QR Codes), OpenCSV (Reports) |
-| **Deployment** | Railway (App + MySQL), Maven |
+| **Home Page** | Civic hero, live impact counters, upcoming community drives, service tracks, and direct registration CTA |
+| **Volunteer Registration** | Full name, age, email, phone, address, skills, interests, availability, department/year/roll number, and profile photo upload (`.jpg`/`.jpeg`) |
+| **Role-Based Auth** | Separate **Student/Volunteer** and **Admin** login & signup flows (Admin uses **Employee ID**), BCrypt password hashing, CSRF protection, and password show/hide toggle |
+| **Volunteer Dashboard** | View/edit profile, track participation status (`APPLIED`, `APPROVED`, `REJECTED`, `WITHDRAWN`, `ATTENDED`, `COMPLETED`), total hours, and downloadable certificates |
+| **Event Management** | Create, update, start, complete, and delete drives across categories: *Blood Donation*, *Tree Plantation*, *Cleanliness Drive*, *Educational Campaign*, and *Other* |
+| **Event Registration** | Apply for or withdraw from upcoming events with duplicate-registration prevention and seat capacity limits |
+| **Search & Filter** | Filter events by keyword, category, location/venue, and date range with URL-preserved filters and pagination |
+| **Admin Dashboard** | Manage volunteers, approve/reject registrations, host/manage events, review event/club requests, and export rosters to CSV |
+| **Attendance & Hours** | Record Present/Absent status and participation hours per volunteer per event; hours roll up to volunteer profiles |
+| **Feedback System** | Volunteers submit 1–5 star ratings and comments after completing an event; visible to administrators |
+| **Certificate Generation** | OpenPDF A4 landscape PDF certificates with customizable college logo/signatories, unique Certificate ID, and ZXing QR code linking to `/verify` |
 
 ---
 
-## Website User Flow Diagram
+## Tech Stack & Architecture
 
 ```mermaid
 flowchart LR
-    A["Home & Clubs"] --> B{"User Action"}
-    B -->|Browse| C["Club Events & Details"]
-    B -->|Verify| D["QR Certificate Check"]
-    B -->|Sign In| E["Auth Portal"]
-
-    E -->|STUDENT| F["Student Dashboard"]
-    F --> F1["Register / Cancel"]
-    F --> F2["Request Event / Club"]
-    F --> F3["PDF Certificate"]
-
-    E -->|CLUB_HEAD| G["Club Head Dashboard"]
-    G --> G1["Manage Club Events"]
-    G --> G2["Approve / Reject"]
-    G --> G3["Attendance & Complete"]
-    G --> G4["Export Club CSV"]
-
-    E -->|SUPER_ADMIN| H["Super Admin Dashboard"]
-    H --> H1["Clubs & Heads"]
-    H --> H2["Host & Manage Events"]
-    H --> H3["Review Proposals"]
-    H --> H4["Analytics & CSV"]
+    U["Browser (Volunteer / Admin)"] -->|"HTTPS / Thymeleaf SSR"| SEC["Spring Security (BCrypt + CSRF)"]
+    SEC --> CTRL["Spring MVC Controllers"]
+    CTRL --> SVC["Service Layer (DTOs via ModelMapper)"]
+    SVC --> REPO["Spring Data JPA Repositories"]
+    REPO --> DB[("PostgreSQL (Railway) / H2 (Local)")]
+    SVC --> PDF["OpenPDF + ZXing QR Generator"]
+    SVC --> CSV["Apache Commons CSV Export"]
+    SVC --> STORE["File Storage (Profile Pics / Logos / Posters)"]
 ```
+
+- **Backend:** Java 17, Spring Boot 3.4.3 (`spring-boot-starter-web`, `spring-boot-starter-security`, `spring-boot-starter-data-jpa`, `spring-boot-starter-validation`)
+- **Frontend:** Thymeleaf (server-rendered), Bootstrap 5, Bootstrap Icons, custom CSS design tokens
+- **PDF & QR:** OpenPDF 2.0.3, ZXing 3.5.3
+- **Mapping & Export:** ModelMapper 3.2.1, Apache Commons CSV 1.12.0
+- **Database:** PostgreSQL (production on Railway), H2 file/in-memory (local development & tests)
+- **Build & Test:** Maven, JUnit 5, Mockito
 
 ---
 
-## Technical Architecture Diagram
+## End-to-End Workflow
 
 ```mermaid
 flowchart TD
-    UI["Frontend: Thymeleaf + Bootstrap 5 + Chart.js"]
-    SEC["Auth & Security: Spring Security 6 + BCrypt"]
-    CTRL["Backend: Spring MVC Controllers & Services"]
-    UTIL["Documents: OpenPDF + ZXing QR + OpenCSV"]
-    DB[("Database: MySQL (Prod) / H2 (Local)")]
-
-    UI -->|HTTPS| SEC
-    SEC -->|Authenticated| CTRL
-    CTRL --> UTIL
-    CTRL -->|Spring Data JPA| DB
+    A["1. Volunteer Registers & Logs In"] --> B["2. Explores & Filters Community Drives"]
+    B --> C["3. Applies for Event Shift"]
+    C --> D{"Admin Approval"}
+    D -->|"Approved"| E["4. Participates in Event"]
+    D -->|"Rejected"| F["Status: REJECTED"]
+    E --> G["5. Admin Marks Attendance (Present + Hours)"]
+    G --> H["6. Admin Completes Event & Issues Certificate"]
+    H --> I["7. Volunteer Downloads PDF Certificate & Submits Feedback"]
+    I --> J["8. Anyone Verifies Certificate via QR / /verify"]
 ```
 
 ---
 
-## Structural Codebase Flow
+## Project Structure
 
-```mermaid
-flowchart TD
-    ROOT["Repository Root (pom.xml)"]
-    ROOT --> AUTH["auth/ — SecurityConfig, CustomUserDetailsService, AuthController, Config"]
-    ROOT --> BACK["backend/ — Controllers, Services, Repositories, Entities, DTOs, Utils"]
-    ROOT --> FRONT["frontend/ — Thymeleaf Templates, CSS, Club Logos"]
-    ROOT --> DB["database/ — application.properties, schema.sql, data.sql"]
-    ROOT --> TEST["tests/ — JUnit 5 & MockMvc Test Suites"]
+```text
+├── auth/                  # Spring Security config, AuthController, CustomUserDetailsService
+├── backend/               # Entities, Repositories, Services, Controllers, DTOs, PDF/QR Utils
+├── database/              # Application properties, Flyway/SQL scripts & seed data
+├── frontend/              # Thymeleaf templates (fragments, auth, events, admin, dashboard) & static assets
+├── tests/                 # JUnit 5 + Mockito unit & integration tests
+└── pom.xml                # Maven build configuration
 ```
 
 ---
 
-## Local Setup
+## Local Setup & Running
 
-1. **Prerequisites**: Java 17+ and Maven 3.8+.
-2. **Build the project**:
-   ```bash
-   mvn clean package
-   ```
-3. **Run locally with H2**:
-   ```bash
-   java -jar target/bcet-club-event-system-1.0.0.jar --spring.profiles.active=h2 --server.port=8091
-   ```
-4. **Open in browser**: `http://localhost:8091`
+### Prerequisites
+- **Java 17** (or Java 21 with Maven)
+- **Maven 3.9+**
+
+### Run Locally (H2 Profile)
+
+```bash
+# Build the application
+mvn -B package -DskipTests
+
+# Run on http://localhost:8091
+java -jar target/bcet-club-event-system-1.0.0.jar --spring.profiles.active=h2 --server.port=8091
+```
+
+### Run Tests
+
+```bash
+mvn test
+```
 
 ---
 
-## Production Environment Variables (Railway)
+## Deployment (Railway)
 
-| Variable | Description |
-| :--- | :--- |
-| `DB_URL` | MySQL JDBC connection string |
-| `DB_USERNAME` | MySQL username |
-| `DB_PASSWORD` | MySQL password |
-| `DEFAULT_ADMIN_PASSWORD` | Initial Super Admin password |
+The application is configured for **Railway** using environment variables (`DATABASE_URL` / `PG*` for PostgreSQL, `PORT` for Tomcat binding, and `APP_BASE_URL` for QR verification links):
+
+```bash
+railway up --detach
+```
