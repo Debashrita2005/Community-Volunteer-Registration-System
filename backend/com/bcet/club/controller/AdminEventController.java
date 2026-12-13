@@ -154,6 +154,11 @@ public class AdminEventController {
         }
     }
 
+    @GetMapping("/{id}/complete")
+    public String completeEventGet(@PathVariable Long id) {
+        return "redirect:/admin/events/" + id + "/registrations";
+    }
+
     @PostMapping("/{id}/complete")
     public String completeEvent(
             @PathVariable Long id,
@@ -163,7 +168,7 @@ public class AdminEventController {
             operationsService.completeEvent(id, principal.getId(), true);
             redirectAttributes.addFlashAttribute("successMessage",
                     "Event marked as Completed and eligible certificates published.");
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/admin/events";
