@@ -40,7 +40,6 @@ The **BCET Campus Management System** is a full-stack web application built with
 ## Website User Flow Diagram
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': { 'background': '#ffffff', 'primaryColor': '#f8f4f0', 'primaryTextColor': '#1d1d1f', 'primaryBorderColor': '#6b1d2f', 'lineColor': '#6b1d2f', 'secondaryColor': '#fdfbf7', 'tertiaryColor': '#ffffff' }}}%%
 flowchart TD
     A["Public Home & Official Clubs Page"] --> B{"User Action"}
     B -->|Browse| C["View Club Events & Details"]
@@ -70,7 +69,6 @@ flowchart TD
 ## Technical Architecture Diagram
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': { 'background': '#ffffff', 'primaryColor': '#f8f4f0', 'primaryTextColor': '#1d1d1f', 'primaryBorderColor': '#6b1d2f', 'lineColor': '#6b1d2f', 'secondaryColor': '#fdfbf7', 'tertiaryColor': '#ffffff' }}}%%
 flowchart LR
     subgraph Client["Frontend (Thymeleaf + Bootstrap 5)"]
         UI["HTML5 Views & Chart.js"]
@@ -104,7 +102,6 @@ flowchart LR
 ## Structural Codebase Flow
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': { 'background': '#ffffff', 'primaryColor': '#f8f4f0', 'primaryTextColor': '#1d1d1f', 'primaryBorderColor': '#6b1d2f', 'lineColor': '#6b1d2f', 'secondaryColor': '#fdfbf7', 'tertiaryColor': '#ffffff' }}}%%
 flowchart TD
     ROOT["Repository Root (pom.xml)"]
     ROOT --> AUTH["auth/ — SecurityConfig, CustomUserDetailsService, AuthController, Config"]
