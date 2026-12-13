@@ -49,7 +49,7 @@ public class RegistrationServiceImpl implements RegistrationService {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + eventId));
 
-        if (!event.getClub().isActive()) {
+        if (event.getClub() != null && !event.getClub().isActive()) {
             throw new BusinessException("Cannot register for an event belonging to an inactive club.");
         }
 
