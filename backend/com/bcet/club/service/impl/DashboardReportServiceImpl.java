@@ -57,6 +57,7 @@ public class DashboardReportServiceImpl implements DashboardReportService {
 
         // 1. Events per club
         Map<Long, Long> eventsPerClub = events.stream()
+                .filter(e -> e.getClub() != null)
                 .collect(Collectors.groupingBy(e -> e.getClub().getId(), Collectors.counting()));
         List<String> clubLabels = new ArrayList<>();
         List<Long> clubData = new ArrayList<>();
