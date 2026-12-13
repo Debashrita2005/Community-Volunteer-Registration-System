@@ -449,3 +449,49 @@ p, label, td, th, .form-label, .card-title, .card-text {
 [data-theme="dark"] .text-muted {
     color: #a1a1aa !important;
 }
+
+/* ===================================================================
+   Stitch Design Tokens — BCET Volunteer Hub
+   =================================================================== */
+:root {
+  --color-primary: #006194;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #007BB9;
+  --color-primary-tint: #E7F2FF;
+  --color-on-primary-tint: #003351;
+  --color-secondary: #306481;
+  --color-secondary-container: #C6E7FF;
+  --color-tertiary: #A23917;
+  --color-tertiary-tint: #FFEDE8;
+  --color-error: #BA1A1A;
+  --color-background: #FDF9F2;
+  --color-surface: #FDF9F2;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F7F3EC;
+  --color-surface-container: #F1EDE6;
+  --color-on-surface: #1C1C18;
+  --color-on-surface-variant: #3F4850;
+  --color-outline: #707881;
+  --color-outline-variant: #BFC7D2;
+  --font-display: "Instrument Sans", sans-serif;
+  --font-body: "Outfit", sans-serif;
+  --font-mono: "Red Hat Mono", monospace;
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+}
+
+h1, h2, h3, h4, h5, h6, .font-display {
+  font-family: var(--font-display);
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  vertical-align: middle;
+}
