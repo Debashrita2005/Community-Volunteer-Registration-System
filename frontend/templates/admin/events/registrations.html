@@ -110,12 +110,12 @@
                                   th:classappend="${reg.attendancePresent == null} ? 'bg-secondary' :
                                                   (${reg.attendancePresent} ? 'bg-primary' : 'bg-danger')"
                                   th:text="${reg.attendanceLabel}">Not marked</span>
-                            <form th:if="${reg.status.name() == 'APPROVED'}"
+                            <form th:if="${reg.status.name() == 'APPROVED' and (reg.attendancePresent == null or !reg.attendancePresent)}"
                                   th:action="@{/admin/events/{id}/registrations/{regId}/attendance(id=${event.id}, regId=${reg.id}, present=true)}"
                                   method="post" class="m-0">
                                 <button type="submit" class="btn btn-outline-primary btn-sm py-0 px-2" title="Mark Present">Present</button>
                             </form>
-                            <form th:if="${reg.status.name() == 'APPROVED'}"
+                            <form th:if="${reg.status.name() == 'APPROVED' and (reg.attendancePresent == null or reg.attendancePresent)}"
                                   th:action="@{/admin/events/{id}/registrations/{regId}/attendance(id=${event.id}, regId=${reg.id}, present=false)}"
                                   method="post" class="m-0">
                                 <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" title="Mark Absent">Absent</button>
