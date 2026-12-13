@@ -256,9 +256,13 @@ public class AdminEventController {
             @RequestParam boolean present,
             @AuthenticationPrincipal CustomUserDetails principal,
             RedirectAttributes redirectAttributes) {
-        operationsService.markAttendance(id, principal.getId(), true, regId, present);
-        redirectAttributes.addFlashAttribute("successMessage",
-                "Attendance marked as " + (present ? "Present" : "Absent") + ".");
+        try {
+            operationsService.markAttendance(id, principal.getId(), true, regId, present);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Attendance marked as " + (present ? "Present" : "Absent") + ".");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/admin/events/" + id + "/registrations";
     }
 
@@ -267,9 +271,13 @@ public class AdminEventController {
             @PathVariable Long id,
             @AuthenticationPrincipal CustomUserDetails principal,
             RedirectAttributes redirectAttributes) {
-        operationsService.completeEvent(id, principal.getId(), true);
-        redirectAttributes.addFlashAttribute("successMessage",
-                "Event marked COMPLETED and certificates issued to all present volunteers.");
+        try {
+            operationsService.completeEvent(id, principal.getId(), true);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Event marked COMPLETED and certificates issued to all present volunteers.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/admin/events/" + id + "/registrations";
     }
 
