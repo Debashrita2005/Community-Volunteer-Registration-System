@@ -40,28 +40,28 @@ The **BCET Campus Management System** is a full-stack web application built with
 ## Website User Flow Diagram
 
 ```mermaid
-flowchart TD
-    A["Public Home & Official Clubs Page"] --> B{"User Action"}
-    B -->|Browse| C["View Club Events & Details"]
-    B -->|Verify| D["Public QR Certificate Verification"]
-    B -->|Sign In / Sign Up| E["Auth Portal (Student / Admin)"]
+flowchart LR
+    A["Home & Clubs"] --> B{"User Action"}
+    B -->|Browse| C["Club Events & Details"]
+    B -->|Verify| D["QR Certificate Check"]
+    B -->|Sign In| E["Auth Portal"]
 
     E -->|STUDENT| F["Student Dashboard"]
-    F --> F1["Register / Cancel Event"]
-    F --> F2["Request New Event / Club"]
-    F --> F3["Download PDF Certificate"]
+    F --> F1["Register / Cancel"]
+    F --> F2["Request Event / Club"]
+    F --> F3["PDF Certificate"]
 
     E -->|CLUB_HEAD| G["Club Head Dashboard"]
     G --> G1["Manage Club Events"]
-    G --> G2["Approve / Reject Registrations"]
-    G --> G3["Mark Attendance & Complete Event"]
+    G --> G2["Approve / Reject"]
+    G --> G3["Attendance & Complete"]
     G --> G4["Export Club CSV"]
 
     E -->|SUPER_ADMIN| H["Super Admin Dashboard"]
-    H --> H1["Manage Clubs & Assign Heads"]
-    H --> H2["Host & Manage All Events"]
-    H --> H3["Approve / Reject Proposals"]
-    H --> H4["Analytics & College-wide CSV"]
+    H --> H1["Clubs & Heads"]
+    H --> H2["Host & Manage Events"]
+    H --> H3["Review Proposals"]
+    H --> H4["Analytics & CSV"]
 ```
 
 ---
@@ -69,32 +69,17 @@ flowchart TD
 ## Technical Architecture Diagram
 
 ```mermaid
-flowchart LR
-    subgraph Client["Frontend (Thymeleaf + Bootstrap 5)"]
-        UI["HTML5 Views & Chart.js"]
-    end
+flowchart TD
+    UI["Frontend: Thymeleaf + Bootstrap 5 + Chart.js"]
+    SEC["Auth & Security: Spring Security 6 + BCrypt"]
+    CTRL["Backend: Spring MVC Controllers & Services"]
+    UTIL["Documents: OpenPDF + ZXing QR + OpenCSV"]
+    DB[("Database: MySQL (Prod) / H2 (Local)")]
 
-    subgraph Security["Auth & Security Layer"]
-        SEC["Spring Security 6 + BCrypt"]
-    end
-
-    subgraph App["Backend (Spring Boot 3)"]
-        CTRL["MVC Controllers"]
-        SVC["Service Layer"]
-        UTIL["OpenPDF / ZXing / OpenCSV"]
-    end
-
-    subgraph Data["Persistence Layer"]
-        REPO["Spring Data JPA"]
-        DB[("MySQL (Prod) / H2 (Local)")]
-    end
-
-    UI -->|HTTPS Requests| SEC
+    UI -->|HTTPS| SEC
     SEC -->|Authenticated| CTRL
-    CTRL --> SVC
-    SVC --> UTIL
-    SVC --> REPO
-    REPO --> DB
+    CTRL --> UTIL
+    CTRL -->|Spring Data JPA| DB
 ```
 
 ---
