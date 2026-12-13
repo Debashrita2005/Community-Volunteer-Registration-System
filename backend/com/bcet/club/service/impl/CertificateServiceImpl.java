@@ -56,7 +56,7 @@ public class CertificateServiceImpl implements CertificateService {
 
         int issuedCount = 0;
         String prefix = String.format("BCET-%s-%d-",
-                event.getClub().getCode().toUpperCase(),
+                event.getClub() != null ? event.getClub().getCode().toUpperCase() : "IND",
                 event.getDateFrom().getYear());
         int nextSeq = resolveNextSequence(prefix);
 
@@ -210,8 +210,8 @@ public class CertificateServiceImpl implements CertificateService {
     }
 
     private void enforceClubAccess(Event event, Long actorId, boolean isSuperAdmin) {
-        if (!isSuperAdmin && !membershipRepository.existsByUserIdAndClubIdAndPosition(
-                actorId, event.getClub().getId(), ClubPosition.CLUB_HEAD)) {
+        if (!isSuperAdmin && (event.getClub() == null || !membershipRepository.existsByUserIdAndClubIdAndPosition(
+                actorId, event.getClub().getId(), ClubPosition.CLUB_HEAD))) {
             throw new UnauthorizedAccessException("You are only authorized to issue certificates for your own club.");
         }
     }
