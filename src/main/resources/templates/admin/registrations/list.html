@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Manage Registrations')}"></head>
+<head th:replace="~{fragments/layout :: head('All Registrations')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
@@ -8,18 +8,18 @@
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
     <div class="mb-4">
-        <h2 class="fw-bold mb-1">Event Registrations</h2>
-        <p class="text-muted mb-0">Review and approve or reject volunteer registrations.</p>
+        <h2 class="fw-bold mb-1">All Event Registrations</h2>
+        <p class="text-muted mb-0">Super Admin registration review across all BCET clubs.</p>
     </div>
 
-    <div class="btn-group mb-3" role="group">
+    <div class="btn-group mb-3">
         <a th:href="@{/admin/registrations}" class="btn btn-outline-secondary"
            th:classappend="${selectedStatus == null} ? 'active'">All</a>
         <a th:each="st : ${statuses}"
            th:href="@{/admin/registrations(status=${st.name()})}"
            class="btn btn-outline-secondary"
            th:classappend="${selectedStatus != null and selectedStatus == st} ? 'active'"
-           th:text="${st.displayName}">Status</a>
+           th:text="${st.displayName}"></a>
     </div>
 
     <div class="card">
@@ -27,26 +27,25 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                 <tr>
-                    <th>Volunteer</th>
-                    <th>Event</th>
-                    <th>Event Date</th>
-                    <th>Registered At</th>
+                    <th>Student</th>
+                    <th>Event &amp; Club</th>
                     <th>Status</th>
-                    <th class="text-end">Decision</th>
+                    <th class="text-end">Action</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:if="${#lists.isEmpty(registrations)}">
-                    <td colspan="6" class="text-center py-4 text-muted">No registrations found.</td>
+                    <td colspan="4" class="text-center py-4 text-muted">No registrations found.</td>
                 </tr>
                 <tr th:each="reg : ${registrations}">
                     <td>
-                        <div class="fw-semibold" th:text="${reg.volunteerName}"></div>
-                        <small class="text-muted" th:text="${reg.volunteerEmail}"></small>
+                        <div class="fw-semibold" th:text="${reg.studentName}"></div>
+                        <small class="text-muted" th:text="${reg.studentRollNumber} + ' • ' + ${reg.studentEmail}"></small>
                     </td>
-                    <td th:text="${reg.eventName}"></td>
-                    <td th:text="${#temporals.format(reg.eventDate, 'dd MMM yyyy')}"></td>
-                    <td th:text="${#temporals.format(reg.registeredAt, 'dd MMM yyyy HH:mm')}"></td>
+                    <td>
+                        <div class="fw-semibold" th:text="${reg.eventTitle}"></div>
+                        <small class="text-muted" th:text="${reg.clubName} + ' • ' + ${#temporals.format(reg.eventDate, 'dd MMM yyyy')}"></small>
+                    </td>
                     <td>
                         <span class="badge"
                               th:classappend="${reg.status.name() == 'APPROVED'} ? 'bg-success' :
@@ -67,7 +66,6 @@
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
                             </form>
                         </div>
-                        <span th:if="${reg.status.name() == 'CANCELLED'}" class="small text-muted">-</span>
                     </td>
                 </tr>
                 </tbody>

@@ -8,78 +8,97 @@
 <main class="container">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <div class="hero-banner p-4 p-md-5 mb-4">
-        <div class="row align-items-center">
-            <div class="col-lg-8">
-                <span class="badge rounded-pill bg-white bg-opacity-25 text-white fw-semibold px-3 py-2 mb-3">
-                    <i class="bi bi-stars me-1"></i>Civic &amp; Community Volunteering
-                </span>
-                <h1 class="display-5 fw-bold mb-3">Make an Impact in Your Community</h1>
-                <p class="lead mb-4 opacity-90">
-                    Discover local volunteering initiatives — from tree plantations and cleanliness drives
-                    to blood donation and food distribution. Track your hours and earn verified certificates.
-                </p>
-                <div class="d-flex flex-wrap gap-2">
-                    <a th:href="@{/events}" class="btn btn-light btn-lg fw-semibold px-4">
-                        <i class="bi bi-calendar-event me-2"></i>Browse Events
-                    </a>
-                    <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-outline-light btn-lg px-4">
-                        Create Account
-                    </a>
-                    <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-outline-light btn-lg px-4">
-                        Sign In
-                    </a>
-                    <a sec:authorize="hasRole('VOLUNTEER')" th:href="@{/volunteer/dashboard}" class="btn btn-outline-light btn-lg px-4">
-                        Go to My Dashboard
-                    </a>
-                    <a sec:authorize="hasRole('COORDINATOR')" th:href="@{/coordinator/dashboard}" class="btn btn-outline-light btn-lg px-4">
-                        Coordinator Panel
-                    </a>
-                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" class="btn btn-outline-light btn-lg px-4">
-                        Admin Dashboard
-                    </a>
+    <div class="bcet-hero p-4 p-md-5 mb-5">
+        <div class="col-lg-9 position-relative">
+            <span class="badge bg-primary mb-3 px-3 py-2">Bengal College of Engineering &amp; Technology, Durgapur</span>
+            <h1 class="display-5 fw-bold mb-3">BCET Clubs &amp; Student Societies</h1>
+            <p class="lead mb-4">
+                Discover campus innovation, coding, robotics, cybersecurity, and social service communities.
+                Tap any club below to explore hosted events, check seat availability, and register in one click.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/clubs}" class="btn btn-primary btn-lg px-4">
+                    <i class="bi bi-grid-fill me-2"></i>Explore All Clubs
+                </a>
+                <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-outline-primary btn-lg px-4">Sign Up</a>
+                <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-light btn-lg px-4">Sign In</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-0">Official BCET Clubs</h3>
+            <p class="small text-muted mb-0">Click a club card with hosted events to browse and register.</p>
+        </div>
+        <a th:href="@{/clubs}" class="btn btn-outline-primary btn-sm px-3">Full Directory</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(clubs)}" class="card p-4 text-center text-muted">
+        No active clubs available right now.
+    </div>
+
+    <div class="row g-4" th:if="${!#lists.isEmpty(clubs)}">
+        <div class="col-md-6 col-lg-4" th:each="club : ${clubs}">
+            <div class="card club-card h-100 p-3 position-relative"
+                 th:classappend="${club.hasEvents()} ? 'is-clickable' : ''">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <img th:if="${club.logoPath != null}" th:src="@{${club.logoPath}}"
+                                 alt="Logo" class="rounded-4 border" style="width: 48px; height: 48px; object-fit: cover;">
+                            <span th:if="${club.logoPath == null}"
+                                  class="rounded-4 d-inline-flex align-items-center justify-content-center fw-bold"
+                                  style="width: 48px; height: 48px; background-color: #7b1e2b; color: #fdf8f2;"
+                                  th:text="${#strings.substring(club.code, 0, T(java.lang.Math).min(2, club.code.length()))}">BC</span>
+                        </div>
+                        <span th:if="${club.hasEvents()}" class="bcet-arrow-pill" aria-hidden="true">
+                            <i class="bi bi-arrow-right"></i>
+                        </span>
+                    </div>
+                    <h5 class="fw-bold mb-2" th:text="${club.name}">Club Name</h5>
+                    <p class="text-muted small flex-grow-1 mb-4" th:text="${club.description}">Description</p>
+
+                    <div class="mt-auto">
+                        <a th:if="${club.hasEvents()}"
+                           th:href="@{/clubs/{id}(id=${club.id})}"
+                           class="btn btn-primary btn-sm w-100 stretched-link">
+                            <i class="bi bi-calendar-event me-1"></i>View Events
+                            <span class="opacity-75 ms-1" th:text="'(' + ${club.eventCount} + ')'"></span>
+                        </a>
+                        <span th:unless="${club.hasEvents()}"
+                              class="btn btn-outline-secondary btn-sm w-100 disabled" aria-disabled="true">
+                            No events yet
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card vh-feature-card h-100 p-3">
-                <div class="card-body">
-                    <div class="vh-feature-icon bg-primary bg-opacity-10 text-primary">
-                        <i class="bi bi-search"></i>
-                    </div>
-                    <h5 class="card-title fw-bold">Find Events</h5>
-                    <p class="card-text text-muted mb-0">
-                        Search by category, location, date range, and open slots to find opportunities near you.
-                    </p>
-                </div>
-            </div>
+    <!-- Approved Independent / Non-Club Campus Events (shown only when Admin approves one) -->
+    <div th:if="${independentEvents != null and !#lists.isEmpty(independentEvents)}" class="mt-5">
+        <div class="mb-3">
+            <h3 class="fw-bold mb-0">Independent Campus Events</h3>
+            <p class="small text-muted mb-0">Admin-verified campus events open for student registration.</p>
         </div>
-        <div class="col-md-4">
-            <div class="card vh-feature-card h-100 p-3">
-                <div class="card-body">
-                    <div class="vh-feature-icon bg-success bg-opacity-10 text-success">
-                        <i class="bi bi-clock-history"></i>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4" th:each="ev : ${independentEvents}">
+                <div class="card h-100 p-3">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="badge bg-info">Independent Event</span>
+                            <span class="badge bg-primary" th:text="${ev.status.displayName}">Upcoming</span>
+                        </div>
+                        <h5 class="fw-bold" th:text="${ev.title}">Title</h5>
+                        <p class="small text-muted flex-grow-1" th:text="${ev.description}"></p>
+                        <div class="small text-muted mb-3">
+                            <i class="bi bi-calendar3 me-1"></i><span th:text="${ev.formattedDates}"></span> &middot;
+                            <span th:text="${ev.venue}"></span><br>
+                            <strong th:text="${ev.availableSlots}">0</strong> / <span th:text="${ev.maxCapacity}">0</span> seats left
+                        </div>
+                        <a th:href="@{/events/{id}(id=${ev.id})}" class="btn btn-primary btn-sm w-100">View &amp; Register</a>
                     </div>
-                    <h5 class="card-title fw-bold">Track Hours</h5>
-                    <p class="card-text text-muted mb-0">
-                        Coordinators verify attendance on site so your volunteering hours are accurately recorded.
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card vh-feature-card h-100 p-3">
-                <div class="card-body">
-                    <div class="vh-feature-icon bg-warning bg-opacity-10 text-warning">
-                        <i class="bi bi-award"></i>
-                    </div>
-                    <h5 class="card-title fw-bold">Earn Certificates</h5>
-                    <p class="card-text text-muted mb-0">
-                        Download official PDF participation certificates automatically once events are completed.
-                    </p>
                 </div>
             </div>
         </div>

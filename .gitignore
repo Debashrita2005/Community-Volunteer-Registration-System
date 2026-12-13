@@ -1,21 +1,4 @@
-# Maven
 target/
-pom.xml.tag
-pom.xml.releaseBackup
-pom.xml.versionsBackup
-pom.xml.next
-release.properties
-
-# IDE / OS
-.idea/
-*.iml
-.vscode/
-.DS_Store
-
-# Logs
+bcet-db/
+uploads/
 *.log
-logs/
-
-# Local environment files
-.env
-.env.local

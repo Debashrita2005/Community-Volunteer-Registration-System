@@ -1,115 +1,116 @@
-# Community Volunteer Registration System
+# BCET Club & Event Management System
 
-A full-stack community volunteering platform built with **Java 17**, **Spring Boot 3.4**, **Spring MVC + Thymeleaf**, **Spring Security**, **Spring Data JPA (Hibernate)**, **MySQL**, **Bootstrap 5**, **Chart.js**, and **OpenPDF**.
+A full-stack Spring Boot 3.4 web portal built for **Bengal College of Engineering and Technology (BCET), Durgapur** enabling students to discover campus clubs and events, register online, check in via QR or Club Head attendance sheets, and download authentic A4 landscape PDF certificates verified publicly via QR code.
 
 ---
 
 ## Tech Stack
-- **Backend:** Java 17, Spring Boot 3.4.3, Spring Web, Spring Data JPA, Spring Security (BCrypt, role-based access), Spring Validation, Spring Mail, Spring Scheduling
-- **Database:** MySQL 8+ (with `schema.sql` and `data.sql`) + H2 in-memory profile for quick local testing
+- **Backend:** Java 17+, Spring Boot 3.4.3, Spring MVC, Spring Data JPA (Hibernate), Spring Security (BCrypt, Role-Based Access Control), Spring Validation, Spring Mail, `@Scheduled` Reminders
+- **Database:** MySQL (`schema.sql` & `data.sql`) + H2 in-memory quick-run profile (`h2`)
 - **Frontend:** Thymeleaf, Bootstrap 5, Bootstrap Icons, Chart.js 4
-- **PDF & Utilities:** OpenPDF 2.0.3, Lombok, ModelMapper
-- **Testing:** JUnit 5, Mockito, Spring Boot Test, Spring Security Test
+- **PDF & QR Generation:** OpenPDF (A4 Landscape certificates) & ZXing (Check-in QR & Verification QR)
+- **Utilities & Testing:** Lombok, ModelMapper, JUnit 5, Mockito, Spring Security Test & MockMvc
 
 ---
 
-## Roles & Capabilities
-1. **VOLUNTEER (`/volunteer/**`):** Register/login, manage profile & password, browse/search/filter events, register or cancel before event start, view dashboard (upcoming events, completed activities, attendance records, verified hours), view/download PDF certificates, manage in-app notifications.
-2. **COORDINATOR (`/coordinator/**`):** View only assigned events, inspect registered volunteers, update event details & progress status (`UPCOMING` → `ONGOING` → `COMPLETED`), mark attendance, and submit verified hours.
-3. **ADMIN (`/admin/**`):** Manage volunteers and coordinators (create coordinators, activate/deactivate accounts), CRUD events (deletion blocked if registrations exist; cancel instead), approve/reject registrations, view Chart.js analytics dashboard, and export Volunteer Participation & Event-wise CSV reports.
+## Campus Clubs Seeded at Launch
+1. **Robonixx** (`ROBO`) — Robotics & Embedded Systems
+2. **GDG on BCET** (`GDG`) — Google Developer Groups on Campus
+3. **Cyber Cell** (`CYBER`) — Cybersecurity & CTF Society
+4. **Code Vision** (`CODE`) — Competitive Programming & Hackathons
+5. **NSS** (`NSS`) — National Service Scheme BCET Unit
+
+Additional clubs can be added and managed dynamically by the Super Admin.
+
+---
+
+## User Roles & Capabilities
+
+### 1. `SUPER_ADMIN` (College Administrator)
+- Create, edit, activate/deactivate clubs with logo uploads (`/admin/clubs`)
+- Assign or remove Club Heads per club (`/admin/clubs/{id}/heads`)
+- View, activate, and deactivate BCET student accounts (`/admin/students`)
+- Create, edit, complete, publish certificates, or cancel any club event (`/admin/events`)
+- Approve or reject registrations across all clubs (`/admin/registrations`)
+- Configure certificate branding (college name, logo, Principal & Faculty Coordinator signatories and signature images) (`/admin/certificate-settings`)
+- View college-wide KPI metrics and Chart.js charts (events per club, monthly participation, department-wise participation) (`/admin/dashboard`)
+- Export CSV reports for clubs, events, and student participation history (`/admin/reports`)
+
+### 2. `CLUB_HEAD` (Club Coordinator)
+- Scoped strictly via ownership checks to events belonging to clubs they lead
+- Create, update, start (`ONGOING`), complete (`COMPLETED`), or cancel their club's events (`/club-head/events`)
+- Approve/reject registrations, display event QR self-check-in code, mark batch attendance, publish certificates, and export participant CSV (`/club-head/events/{id}/manage`)
+- View club-level registration and attendance dashboard (`/club-head/dashboard`)
+
+### 3. `STUDENT` (BCET Student)
+- Self-register with BCET roll number, department (`CSE`, `IT`, `ECE`, `EE`, `ME`, `CE`, etc.), year, section, phone, and optional domain restriction (`ALLOWED_EMAIL_DOMAIN`)
+- Discover events with club, category, date range, availability, and keyword filters + pagination (`/events`)
+- Register, track approval status, cancel before start, self check-in via QR (`/student/checkin`), and manage profile / password (`/profile`, `/forgot-password`)
+- View dashboard counters (`attendedCount`, `upcomingCount`, `certificatesCount`), activity timeline, and in-app notifications (`/student/dashboard`, `/notifications`)
+- View and download A4 landscape participation certificate PDFs (`/student/certificates`)
+- Anyone (no login required) can verify any certificate via `/verify/{certificateNumber}`
+
+---
+
+## Default Credentials (`h2` Profile & Sample `data.sql`)
+
+| Role | Email | Password | Notes |
+|---|---|---|---|
+| **Super Admin** | `superadmin@bcetdgp.ac.in` | `Admin@123` (H2 default; set `DEFAULT_ADMIN_PASSWORD` in MySQL) | Seeded by `DataInitializer` |
+| **Club Head (Robonixx)** | `robonixx.head@bcetdgp.ac.in` | `Password@123` | Assigned to `ROBO` |
+| **Club Head (GDG on BCET)** | `gdg.head@bcetdgp.ac.in` | `Password@123` | Assigned to `GDG` |
+| **Student 1** | `student1@bcetdgp.ac.in` | `Password@123` | Has sample earned certificate `BCET-CODE-2026-0001` |
+| **Student 2** | `student2@bcetdgp.ac.in` | `Password@123` | Active student account |
 
 ---
 
 ## Setup & Running Locally
 
-### Option 1: Quick Start with H2 In-Memory Database
+### Option A: Quick Run with H2 In-Memory Database
 ```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=h2
+mvn spring-boot:run -Dspring-boot.run.profiles=h2 -Dspring-boot.run.arguments=--server.port=8091
 ```
-- App URL: `http://localhost:8080`
-- H2 Console: `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:volunteer_db`, User: `sa`, Password: empty)
+Open `http://localhost:8091`.
 
-### Option 2: Run with MySQL
-1. Create a MySQL database (or let `createDatabaseIfNotExist=true` create `volunteer_db`).
-2. Configure environment variables:
+> If your system default JDK is older than 17, pass `JAVA_HOME`:
+> `JAVA_HOME=/opt/homebrew/opt/openjdk@21 mvn spring-boot:run -Dspring-boot.run.profiles=h2 -Dspring-boot.run.arguments=--server.port=8091`
+
+### Option B: Run with MySQL
+1. Export database & admin credentials via environment variables (nothing is hardcoded in `application.properties`):
    ```bash
-   export DB_URL="jdbc:mysql://localhost:3306/volunteer_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
-   export DB_USERNAME="root"
-   export DB_PASSWORD="your_mysql_password"
-   export SQL_INIT_MODE="always" # set to 'never' after initial seed
+   export DB_USERNAME=root
+   export DB_PASSWORD=your_mysql_password
+   export DEFAULT_ADMIN_PASSWORD=YourStrongAdminPassword
+   export SQL_INIT_MODE=always
+   # Optional SMTP email notifications & domain restriction:
+   # export MAIL_ENABLED=true MAIL_USERNAME=your@gmail.com MAIL_PASSWORD=app_password
+   # export ALLOWED_EMAIL_DOMAIN=bcetdgp.ac.in
    ```
-3. (Optional) Enable SMTP email notifications:
-   ```bash
-   export MAIL_ENABLED="true"
-   export MAIL_HOST="smtp.gmail.com"
-   export MAIL_PORT="587"
-   export MAIL_USERNAME="your_email@gmail.com"
-   export MAIL_PASSWORD="your_app_password"
-   ```
-4. Start the application:
+2. Optionally initialize schema manually with `src/main/resources/schema.sql`, or let Hibernate `ddl-auto=update` + `data.sql` (`SQL_INIT_MODE=always`) seed it on first startup.
+3. Run:
    ```bash
    mvn spring-boot:run
    ```
 
 ---
 
-## Default Seeded Credentials
-
-| Role | Email | Password | Source |
-|---|---|---|---|
-| **Admin** | `admin@example.com` | `Admin@123` | `DataInitializer` (`CommandLineRunner`) |
-| **Coordinator 1** | `coordinator@example.com` | `Password@123` | `data.sql` |
-| **Coordinator 2** | `coordinator2@example.com` | `Password@123` | `data.sql` |
-| **Volunteer 1** | `volunteer1@example.com` | `Password@123` | `data.sql` |
-| **Volunteer 2** | `volunteer2@example.com` | `Password@123` | `data.sql` |
+## Running the Test Suite
+Run all unit tests (JUnit 5 + Mockito) and integration/MockMvc security tests:
+```bash
+mvn -B test
+```
 
 ---
 
 ## ER Diagram Description
 
-```
-users (1) ────────< (N) events [coordinator_id]
-  │                      │
-  │ (1)                  │ (1)
-  ▼                      ▼
-registrations (N) ───────┘  [unique(volunteer_id, event_id)]
-  │
-  │ (1)
-  ▼
-attendance (0..1) [unique(registration_id), marked_by_id -> users.id]
-
-users (1) ──< certificates (N) >── (1) events  [unique(volunteer_id, event_id), unique(certificate_number)]
-users (1) ──< notifications (N)
-```
-
-- **users**: `id`, `name`, `email` (unique), `password` (BCrypt), `phone`, `address`, `role`, `active`, `created_at`
-- **events**: `id`, `name`, `description`, `category`, `event_date`, `start_time`, `end_time`, `location`, `max_capacity`, `status`, `coordinator_id` (FK → `users.id`), `duration_hours`
-- **registrations**: `id`, `volunteer_id` (FK → `users.id`), `event_id` (FK → `events.id`), `status`, `registered_at`
-- **attendance**: `id`, `registration_id` (FK → `registrations.id`), `present`, `hours_completed`, `marked_by_id` (FK → `users.id`), `marked_at`
-- **certificates**: `id`, `volunteer_id` (FK → `users.id`), `event_id` (FK → `events.id`), `certificate_number` (unique), `issued_date`, `hours`
-- **notifications**: `id`, `user_id` (FK → `users.id`), `message`, `type`, `is_read`, `created_at`
-
----
-
-## Running Tests
-```bash
-mvn test
-```
-Tests are organized into:
-- `src/test/java/com/community/volunteer/unit/` — JUnit 5 + Mockito service-layer unit tests (`RegistrationServiceImplUnitTest`, `CoordinatorServiceImplUnitTest`)
-- `src/test/java/com/community/volunteer/integration/` — Spring Boot + H2 + MockMvc integration, business rule, security audit, and end-to-end tests (`SecurityAuthIntegrationTest`, `EventSearchCrudIntegrationTest`, `RegistrationDashboardIntegrationTest`, `CoordinatorAttendanceIntegrationTest`, `AdminDashboardReportsIntegrationTest`, `CertificateNotificationIntegrationTest`, `ErrorHandlingIntegrationTest`, `BusinessRulesIntegrationTest`, `SecurityAuditIntegrationTest`, `EndToEndFlowIntegrationTest`)
-
----
-
-## Project Structure
-See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for the complete directory tree, layered package responsibilities, and route map.
-
----
-
-## Screenshots
-> Add rendered UI screenshots here after launching locally:
-- **Home & Event Search:** `docs/screenshots/events-search.png`
-- **Volunteer Dashboard:** `docs/screenshots/volunteer-dashboard.png`
-- **Coordinator Attendance Panel:** `docs/screenshots/coordinator-attendance.png`
-- **Admin Dashboard & Chart.js Analytics:** `docs/screenshots/admin-dashboard.png`
-- **Generated PDF Certificate:** `docs/screenshots/certificate-pdf.png`
+- **`users`** (`id`, `name`, `email` UNIQUE, `password`, `phone`, `roll_number` UNIQUE, `department`, `academic_year`, `section`, `role`, `active`, `created_at`)
+- **`clubs`** (`id`, `name` UNIQUE, `code` UNIQUE, `description`, `logo_path`, `contact_email`, `active`, `created_at`)
+- **`club_memberships`** (`id`, `user_id` FK -> `users`, `club_id` FK -> `clubs`, `position`, `assigned_at`; UNIQUE `(user_id, club_id)`) — maps Club Heads (`CLUB_HEAD`) and members (`MEMBER`) cleanly to clubs.
+- **`events`** (`id`, `title`, `description`, `club_id` FK -> `clubs`, `category`, `event_date`, `start_time`, `end_time`, `venue`, `max_capacity`, `registration_deadline`, `poster_path`, `status`, `certificate_enabled`, `auto_approve`, `qr_checkin_token`, `created_by_id` FK -> `users`, `created_at`)
+- **`registrations`** (`id`, `student_id` FK -> `users`, `event_id` FK -> `events`, `status`, `registered_at`; UNIQUE `(student_id, event_id)`)
+- **`attendance`** (`id`, `registration_id` FK -> `registrations` UNIQUE, `present`, `marked_by_id` FK -> `users`, `marked_at`)
+- **`certificates`** (`id`, `student_id` FK -> `users`, `event_id` FK -> `events`, `certificate_number` UNIQUE, `issued_date`, `verification_code` UNIQUE; UNIQUE `(student_id, event_id)`)
+- **`notifications`** (`id`, `user_id` FK -> `users`, `message`, `type`, `is_read`, `created_at`)
+- **`certificate_config`** (`id`, `college_name`, `college_logo_path`, `principal_name`, `principal_title`, `principal_signature_path`, `coordinator_name`, `coordinator_title`, `coordinator_signature_path`, `updated_at`)
+- **`password_reset_tokens`** (`id`, `token` UNIQUE, `user_id` FK -> `users`, `expires_at`, `used`)

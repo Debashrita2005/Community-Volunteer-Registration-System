@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Login')}"></head>
+<head th:replace="~{fragments/layout :: head('Sign In')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
@@ -11,10 +11,24 @@
         <div class="col-md-6 col-lg-5">
             <div class="card p-4">
                 <div class="card-body">
-                    <h3 class="card-title text-center mb-4">Sign In</h3>
+                    <h3 id="loginHeading" class="fw-bold text-center mb-3">BCET Portal Sign In</h3>
+
+                    <!-- Segmented Role Toggle -->
+                    <div class="d-flex p-1 rounded-pill mb-4" style="background-color: #ebe0d0; border: 1px solid rgba(123,30,43,0.16);">
+                        <button type="button" id="btnSignInStudent"
+                                class="btn btn-sm flex-grow-1 rounded-pill fw-semibold btn-primary"
+                                onclick="setSignInRole('STUDENT')">
+                            <i class="bi bi-person me-1"></i>Sign In as Student
+                        </button>
+                        <button type="button" id="btnSignInAdmin"
+                                class="btn btn-sm flex-grow-1 rounded-pill fw-semibold btn-light border-0"
+                                onclick="setSignInRole('ADMIN')">
+                            <i class="bi bi-shield-lock me-1"></i>Sign In as Admin
+                        </button>
+                    </div>
 
                     <div th:if="${param.error}" class="alert alert-danger">
-                        Invalid email or password, or your account has been deactivated.
+                        Invalid email or password, or your account is deactivated.
                     </div>
                     <div th:if="${param.logout}" class="alert alert-info">
                         You have been signed out successfully.
@@ -22,34 +36,83 @@
 
                     <form th:action="@{/login}" method="post">
                         <div class="mb-3">
-                            <label for="email" class="form-label">Email address</label>
+                            <label for="email" class="form-label">Email Address</label>
                             <input type="email" id="email" name="email" class="form-control"
-                                   placeholder="you@example.com" required autofocus>
+                                   placeholder="student@bcetdgp.ac.in" required autofocus>
                         </div>
 
-                        <div class="mb-3">
+                        <div class="mb-2">
                             <label for="password" class="form-label">Password</label>
-                            <input type="password" id="password" name="password" class="form-control"
-                                   placeholder="Enter your password" required>
+                            <div class="input-group">
+                                <input type="password" id="password" name="password" class="form-control" required>
+                                <button type="button" class="btn btn-outline-secondary"
+                                        onclick="togglePassword('password', this)" aria-label="Show or hide password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="d-grid mt-4">
-                            <button type="submit" class="btn btn-primary btn-lg">Sign In</button>
+                        <div class="text-end mb-3">
+                            <a th:href="@{/forgot-password}" class="small text-decoration-none">Forgot password?</a>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-lg">Sign In as Student</button>
                         </div>
                     </form>
 
                     <hr class="my-4">
-                    <div class="text-center">
-                        <p class="text-muted small mb-2">New here? Create your own account first, then sign in above.</p>
-                        <a th:href="@{/register}" class="btn btn-outline-success w-100">
-                            <i class="bi bi-person-plus me-1"></i>Create New User Account
-                        </a>
-                    </div>
+                    <p class="text-center mb-0 small">
+                        New to BCET Portal?
+                        <a th:href="@{/register}" class="fw-semibold text-decoration-none">Create a Student or Admin account</a>
+                    </p>
                 </div>
             </div>
         </div>
     </div>
 </main>
+
+<script>
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('bi-eye');
+            icon.classList.add('bi-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('bi-eye-slash');
+            icon.classList.add('bi-eye');
+        }
+    }
+
+    function setSignInRole(role) {
+        const btnStudent = document.getElementById('btnSignInStudent');
+        const btnAdmin = document.getElementById('btnSignInAdmin');
+        const heading = document.getElementById('loginHeading');
+        const emailInput = document.getElementById('email');
+        const submitBtn = document.getElementById('loginSubmitBtn');
+
+        if (role === 'ADMIN') {
+            btnAdmin.classList.remove('btn-light', 'border-0');
+            btnAdmin.classList.add('btn-primary');
+            btnStudent.classList.remove('btn-primary');
+            btnStudent.classList.add('btn-light', 'border-0');
+            heading.textContent = 'Admin Portal Sign In';
+            emailInput.placeholder = 'superadmin@bcetdgp.ac.in';
+            submitBtn.textContent = 'Sign In as Admin';
+        } else {
+            btnStudent.classList.remove('btn-light', 'border-0');
+            btnStudent.classList.add('btn-primary');
+            btnAdmin.classList.remove('btn-primary');
+            btnAdmin.classList.add('btn-light', 'border-0');
+            heading.textContent = 'Student Portal Sign In';
+            emailInput.placeholder = 'student@bcetdgp.ac.in';
+            submitBtn.textContent = 'Sign In as Student';
+        }
+    }
+</script>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>

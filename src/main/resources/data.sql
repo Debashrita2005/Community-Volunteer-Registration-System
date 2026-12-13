@@ -1,89 +1,40 @@
 -- ===================================================================
--- Community Volunteer Registration System - Sample Seed Data
--- Portable across MySQL 8+ and H2 (MySQL mode)
+-- BCET Club & Event Management System - Initial Club & User Seed Data
 -- All sample accounts below use password: Password@123
--- Default admin (admin@example.com / Admin@123) is seeded by DataInitializer
+-- Default Super Admin (superadmin@bcetdgp.ac.in) is seeded by DataInitializer
+-- No sample/fake events are seeded; events appear only when hosted by Admin.
 -- ===================================================================
 
-INSERT INTO users (name, email, password, phone, address, role, active, created_at)
+INSERT INTO clubs (name, code, description, logo_path, contact_email, active, created_at)
 VALUES
-    ('Alex Rivera', 'coordinator@example.com', '$2a$10$LLuOdfnmBfLFYi5RaDOJ2ev6R8B2TA2oWOLFtZbPASdKa2mqR7rLO', '555-0101', '100 Civic Center Blvd', 'COORDINATOR', TRUE, CURRENT_TIMESTAMP),
-    ('Priya Nair', 'coordinator2@example.com', '$2a$10$LLuOdfnmBfLFYi5RaDOJ2ev6R8B2TA2oWOLFtZbPASdKa2mqR7rLO', '555-0102', '200 Parkside Ave', 'COORDINATOR', TRUE, CURRENT_TIMESTAMP),
-    ('Jordan Lee', 'volunteer1@example.com', '$2a$10$LLuOdfnmBfLFYi5RaDOJ2ev6R8B2TA2oWOLFtZbPASdKa2mqR7rLO', '555-0201', '45 Oak Street', 'VOLUNTEER', TRUE, CURRENT_TIMESTAMP),
-    ('Maya Patel', 'volunteer2@example.com', '$2a$10$LLuOdfnmBfLFYi5RaDOJ2ev6R8B2TA2oWOLFtZbPASdKa2mqR7rLO', '555-0202', '78 Maple Road', 'VOLUNTEER', TRUE, CURRENT_TIMESTAMP);
+    ('Robonixx', 'ROBO',
+     'BCET robotics and embedded systems club building autonomous bots, IoT prototypes, and hardware innovations.',
+     '/images/clubs/robonixx.png', 'robonixx@bcetdgp.ac.in', TRUE, CURRENT_TIMESTAMP),
+    ('GDG on BCET', 'GDG',
+     'Google Developer Groups on Campus at BCET focusing on Cloud, Android, Web, Flutter, and AI study jams.',
+     '/images/clubs/gdg.png', 'gdg@bcetdgp.ac.in', TRUE, CURRENT_TIMESTAMP),
+    ('Cyber Cell', 'CYBER',
+     'Cybersecurity, ethical hacking, CTF training, and digital safety awareness society of BCET.',
+     '/images/clubs/cyber-cell.png', 'cybercell@bcetdgp.ac.in', TRUE, CURRENT_TIMESTAMP),
+    ('Code Vision', 'CODE',
+     'Competitive programming, DSA mentorship, and hackathon preparation community at BCET.',
+     '/images/clubs/code-vision.jpg', 'codevision@bcetdgp.ac.in', TRUE, CURRENT_TIMESTAMP),
+    ('NSS', 'NSS',
+     'National Service Scheme BCET unit dedicated to community service, blood donation, and social outreach.',
+     '/images/clubs/nss.png', 'nss@bcetdgp.ac.in', TRUE, CURRENT_TIMESTAMP);
 
-INSERT INTO events (name, description, category, event_date, start_time, end_time, location, max_capacity, status, coordinator_id, duration_hours)
+INSERT INTO users (name, email, password, phone, roll_number, department, academic_year, section, role, active, created_at)
 VALUES
-    ('Riverside Tree Plantation Drive',
-     'Join us in planting 300 native saplings along the Riverside Greenway to restore urban canopy.',
-     'TREE_PLANTATION',
-     '2027-01-15',
-     '08:00:00',
-     '12:00:00',
-     'Riverside Greenway Park',
-     40,
-     'UPCOMING',
-     (SELECT id FROM users WHERE email = 'coordinator@example.com'),
-     4.0),
+    ('Aarav Chatterjee', 'robonixx.head@bcetdgp.ac.in', '$2a$10$LLuOdfnmBfLFYi5RaDOJ2ev6R8B2TA2oWOLFtZbPASdKa2mqR7rLO', '9800011101', 'BCET-ECE-23-012', 'ECE', 3, 'A', 'CLUB_HEAD', TRUE, CURRENT_TIMESTAMP),
+    ('Sneha Mukherjee', 'gdg.head@bcetdgp.ac.in', '$2a$10$LLuOdfnmBfLFYi5RaDOJ2ev6R8B2TA2oWOLFtZbPASdKa2mqR7rLO', '9800011102', 'BCET-CSE-23-045', 'CSE', 3, 'B', 'CLUB_HEAD', TRUE, CURRENT_TIMESTAMP),
+    ('Rohan Sen', 'student1@bcetdgp.ac.in', '$2a$10$LLuOdfnmBfLFYi5RaDOJ2ev6R8B2TA2oWOLFtZbPASdKa2mqR7rLO', '9800022201', 'BCET-CSE-24-101', 'CSE', 2, 'A', 'STUDENT', TRUE, CURRENT_TIMESTAMP),
+    ('Ananya Das', 'student2@bcetdgp.ac.in', '$2a$10$LLuOdfnmBfLFYi5RaDOJ2ev6R8B2TA2oWOLFtZbPASdKa2mqR7rLO', '9800022202', 'BCET-IT-24-034', 'IT', 2, 'A', 'STUDENT', TRUE, CURRENT_TIMESTAMP);
 
-    ('Community Blood Donation Camp',
-     'Annual neighborhood blood donation camp in partnership with City Red Cross.',
-     'BLOOD_DONATION',
-     '2027-01-22',
-     '09:00:00',
-     '14:00:00',
-     'Downtown Community Hall',
-     60,
-     'UPCOMING',
-     (SELECT id FROM users WHERE email = 'coordinator2@example.com'),
-     5.0),
-
-    ('Beach & Boardwalk Cleanliness Initiative',
-     'Morning coastal cleanup drive with gloves, sorting bags, and refreshments provided.',
-     'CLEANLINESS',
-     '2026-11-15',
-     '07:30:00',
-     '10:30:00',
-     'Sunset Bay Beach',
-     35,
-     'COMPLETED',
-     (SELECT id FROM users WHERE email = 'coordinator@example.com'),
-     3.0),
-
-    ('Weekend Community Food Distribution',
-     'Help pack and distribute warm meals and grocery kits to local families in need.',
-     'FOOD_DISTRIBUTION',
-     '2027-01-10',
-     '10:00:00',
-     '13:30:00',
-     'Eastside Shelter Hub',
-     25,
-     'UPCOMING',
-     (SELECT id FROM users WHERE email = 'coordinator2@example.com'),
-     3.5);
-
-INSERT INTO registrations (volunteer_id, event_id, status, registered_at)
+INSERT INTO club_memberships (user_id, club_id, position, assigned_at)
 VALUES
-    ((SELECT id FROM users WHERE email = 'volunteer1@example.com'),
-     (SELECT id FROM events WHERE name = 'Beach & Boardwalk Cleanliness Initiative'),
-     'APPROVED',
-     CURRENT_TIMESTAMP),
-    ((SELECT id FROM users WHERE email = 'volunteer1@example.com'),
-     (SELECT id FROM events WHERE name = 'Weekend Community Food Distribution'),
-     'APPROVED',
-     CURRENT_TIMESTAMP),
-    ((SELECT id FROM users WHERE email = 'volunteer2@example.com'),
-     (SELECT id FROM events WHERE name = 'Weekend Community Food Distribution'),
-     'PENDING',
-     CURRENT_TIMESTAMP);
-
-INSERT INTO attendance (registration_id, present, hours_completed, marked_by_id, marked_at)
-VALUES
-    ((SELECT r.id FROM registrations r
-      JOIN users u ON r.volunteer_id = u.id
-      JOIN events e ON r.event_id = e.id
-      WHERE u.email = 'volunteer1@example.com' AND e.name = 'Beach & Boardwalk Cleanliness Initiative'),
-     TRUE,
-     3.0,
-     (SELECT id FROM users WHERE email = 'coordinator@example.com'),
-     CURRENT_TIMESTAMP);
+    ((SELECT id FROM users WHERE email = 'robonixx.head@bcetdgp.ac.in'),
+     (SELECT id FROM clubs WHERE code = 'ROBO'),
+     'CLUB_HEAD', CURRENT_TIMESTAMP),
+    ((SELECT id FROM users WHERE email = 'gdg.head@bcetdgp.ac.in'),
+     (SELECT id FROM clubs WHERE code = 'GDG'),
+     'CLUB_HEAD', CURRENT_TIMESTAMP);

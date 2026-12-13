@@ -1,44 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Manage Events')}"></head>
+<head th:replace="~{fragments/layout :: head('Manage All Events')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
 <main class="container">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="fw-bold mb-1">Manage Events</h2>
-            <p class="text-muted mb-0">Create, edit, assign coordinators, cancel, or delete events.</p>
+            <p class="text-muted mb-0">Super Admin view across all BCET clubs.</p>
         </div>
-        <a th:href="@{/admin/events/new}" class="btn btn-success">
-            <i class="bi bi-plus-lg me-1"></i>Create New Event
-        </a>
-    </div>
-
-    <!-- Quick Filter -->
-    <div class="card p-3 mb-4">
-        <form th:action="@{/admin/events}" th:object="${criteria}" method="get" class="row g-2 align-items-end">
-            <div class="col-md-4">
-                <input type="text" th:field="*{keyword}" class="form-control" placeholder="Search by name or location...">
-            </div>
-            <div class="col-md-3">
-                <select th:field="*{category}" class="form-select">
-                    <option value="">All Categories</option>
-                    <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}"></option>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <select th:field="*{status}" class="form-select">
-                    <option value="">All Statuses</option>
-                    <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.displayName}"></option>
-                </select>
-            </div>
-            <div class="col-md-2 d-grid">
-                <button type="submit" class="btn btn-primary">Filter</button>
-            </div>
-        </form>
+        <a th:href="@{/admin/events/host}" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i>Host an Event</a>
     </div>
 
     <div class="card">
@@ -47,35 +21,28 @@
                 <thead class="table-light">
                 <tr>
                     <th>Event</th>
-                    <th>Category</th>
-                    <th>Date &amp; Time</th>
-                    <th>Coordinator</th>
-                    <th>Capacity</th>
+                    <th>Club</th>
+                    <th>Date &amp; Venue</th>
+                    <th>Registrations</th>
                     <th>Status</th>
                     <th class="text-end">Actions</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:if="${eventPage.empty}">
-                    <td colspan="7" class="text-center py-4 text-muted">No events found.</td>
+                <tr th:if="${#lists.isEmpty(events)}">
+                    <td colspan="6" class="text-center py-4 text-muted">No events found.</td>
                 </tr>
-                <tr th:each="ev : ${eventPage.content}">
+                <tr th:each="ev : ${events}">
                     <td>
-                        <a th:href="@{/events/{id}(id=${ev.id})}" class="fw-semibold text-decoration-none" th:text="${ev.name}"></a>
-                        <div class="small text-muted" th:text="${ev.location}"></div>
+                        <div class="fw-semibold" th:text="${ev.title}"></div>
+                        <small class="text-muted" th:text="${ev.category.displayName}"></small>
                     </td>
-                    <td th:text="${ev.category.displayName}">Category</td>
+                    <td><span class="badge bg-info text-dark" th:text="${ev.clubName}"></span></td>
                     <td>
-                        <div th:text="${#temporals.format(ev.date, 'dd MMM yyyy')}"></div>
-                        <small class="text-muted">
-                            <span th:text="${#temporals.format(ev.startTime, 'HH:mm')}"></span> -
-                            <span th:text="${#temporals.format(ev.endTime, 'HH:mm')}"></span>
-                        </small>
+                        <div th:text="${ev.formattedDates}"></div>
+                        <small class="text-muted" th:text="${ev.venue}"></small>
                     </td>
-                    <td th:text="${ev.coordinatorName}">Unassigned</td>
-                    <td>
-                        <span th:text="${ev.registeredCount}">0</span> / <span th:text="${ev.maxCapacity}">0</span>
-                    </td>
+                    <td><span th:text="${ev.activeRegistrations}"></span> / <span th:text="${ev.maxCapacity}"></span></td>
                     <td>
                         <span class="badge"
                               th:classappend="${ev.status.name() == 'UPCOMING'} ? 'bg-success' :
@@ -84,22 +51,24 @@
                               th:text="${ev.status.displayName}"></span>
                     </td>
                     <td class="text-end">
-                        <div class="d-inline-flex gap-1">
-                            <a th:href="@{/admin/events/{id}/edit(id=${ev.id})}" class="btn btn-sm btn-outline-primary">
-                                Edit
-                            </a>
+                        <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                            <a th:href="@{/admin/events/{id}/registrations(id=${ev.id})}" class="btn btn-sm btn-primary">Registrations</a>
+                            <a th:href="@{/admin/events/{id}/edit(id=${ev.id})}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form th:if="${ev.status.name() != 'COMPLETED' and ev.status.name() != 'CANCELLED'}"
+                                  th:action="@{/admin/events/{id}/complete(id=${ev.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-success">Complete</button>
+                            </form>
+                            <form th:if="${ev.status.name() == 'COMPLETED' and ev.certificateEnabled}"
+                                  th:action="@{/admin/events/{id}/publish-certificates(id=${ev.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-info">Publish Certs</button>
+                            </form>
                             <form th:if="${ev.status.name() != 'CANCELLED' and ev.status.name() != 'COMPLETED'}"
-                                  th:action="@{/admin/events/{id}/cancel(id=${ev.id})}" method="post"
-                                  onsubmit="return confirm('Cancel this event?');">
+                                  th:action="@{/admin/events/{id}/cancel(id=${ev.id})}" method="post">
                                 <button type="submit" class="btn btn-sm btn-outline-warning">Cancel</button>
                             </form>
-                            <form th:action="@{/admin/events/{id}/delete(id=${ev.id})}" method="post"
-                                  onsubmit="return confirm('Delete this event permanently?');">
+                            <form th:action="@{/admin/events/{id}/delete(id=${ev.id})}" method="post">
                                 <button type="submit" class="btn btn-sm btn-outline-danger"
-                                        th:disabled="${ev.hasAnyRegistrations}"
-                                        th:title="${ev.hasAnyRegistrations} ? 'Cannot delete event with registrations' : 'Delete event'">
-                                    Delete
-                                </button>
+                                        th:disabled="${ev.hasAnyRegistrations}">Delete</button>
                             </form>
                         </div>
                     </td>
@@ -108,28 +77,6 @@
             </table>
         </div>
     </div>
-
-    <nav th:if="${eventPage.totalPages > 1}" class="mt-4">
-        <ul class="pagination justify-content-center">
-            <li class="page-item" th:classappend="${eventPage.first} ? 'disabled'">
-                <a class="page-link"
-                   th:href="@{/admin/events(page=${eventPage.number - 1}, keyword=${criteria.keyword}, category=${criteria.category}, status=${criteria.status})}">
-                    Previous
-                </a>
-            </li>
-            <li class="page-item" th:each="i : ${#numbers.sequence(0, eventPage.totalPages - 1)}"
-                th:classappend="${i == eventPage.number} ? 'active'">
-                <a class="page-link" th:text="${i + 1}"
-                   th:href="@{/admin/events(page=${i}, keyword=${criteria.keyword}, category=${criteria.category}, status=${criteria.status})}"></a>
-            </li>
-            <li class="page-item" th:classappend="${eventPage.last} ? 'disabled'">
-                <a class="page-link"
-                   th:href="@{/admin/events(page=${eventPage.number + 1}, keyword=${criteria.keyword}, category=${criteria.category}, status=${criteria.status})}">
-                    Next
-                </a>
-            </li>
-        </ul>
-    </nav>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

@@ -6,117 +6,19 @@
 
 <main class="container">
     <div class="mb-3">
-        <a th:href="@{/admin/events}" class="text-decoration-none">
-            <i class="bi bi-arrow-left me-1"></i>Back to Manage Events
-        </a>
+        <a th:href="@{/admin/events}" class="text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Events</a>
     </div>
 
     <div class="card p-4">
-        <div class="card-body">
-            <h3 class="fw-bold mb-4" th:text="${isEdit} ? 'Edit Event' : 'Create New Event'">Event Form</h3>
-
-            <form th:action="${isEdit} ? @{/admin/events/{id}(id=${eventForm.id})} : @{/admin/events}"
-                  th:object="${eventForm}" method="post" novalidate>
-
-                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
-                    <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" class="mb-0"></p>
-                </div>
-
-                <div class="row g-3">
-                    <div class="col-md-8">
-                        <label for="name" class="form-label">Event Name</label>
-                        <input type="text" id="name" th:field="*{name}" class="form-control"
-                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:errors="*{name}"></div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label for="category" class="form-label">Category</label>
-                        <select id="category" th:field="*{category}" class="form-select"
-                                th:classappend="${#fields.hasErrors('category')} ? 'is-invalid'">
-                            <option value="">Select category...</option>
-                            <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}"></option>
-                        </select>
-                        <div class="invalid-feedback" th:errors="*{category}"></div>
-                    </div>
-
-                    <div class="col-12">
-                        <label for="description" class="form-label">Description</label>
-                        <textarea id="description" th:field="*{description}" rows="3" class="form-control"
-                                  th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
-                        <div class="invalid-feedback" th:errors="*{description}"></div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label for="date" class="form-label">Event Date</label>
-                        <input type="date" id="date" th:field="*{date}" class="form-control"
-                               th:classappend="${#fields.hasErrors('date')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:errors="*{date}"></div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label for="startTime" class="form-label">Start Time</label>
-                        <input type="time" id="startTime" th:field="*{startTime}" class="form-control"
-                               th:classappend="${#fields.hasErrors('startTime')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:errors="*{startTime}"></div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label for="endTime" class="form-label">End Time</label>
-                        <input type="time" id="endTime" th:field="*{endTime}" class="form-control"
-                               th:classappend="${#fields.hasErrors('endTime')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:errors="*{endTime}"></div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="location" class="form-label">Location</label>
-                        <input type="text" id="location" th:field="*{location}" class="form-control"
-                               th:classappend="${#fields.hasErrors('location')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:errors="*{location}"></div>
-                    </div>
-
-                    <div class="col-md-3">
-                        <label for="maxCapacity" class="form-label">Max Capacity</label>
-                        <input type="number" id="maxCapacity" th:field="*{maxCapacity}" min="1" class="form-control"
-                               th:classappend="${#fields.hasErrors('maxCapacity')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:errors="*{maxCapacity}"></div>
-                    </div>
-
-                    <div class="col-md-3">
-                        <label for="durationHours" class="form-label">Duration (Hours)</label>
-                        <input type="number" id="durationHours" th:field="*{durationHours}" step="0.5" min="0.5" class="form-control"
-                               th:classappend="${#fields.hasErrors('durationHours')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:errors="*{durationHours}"></div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="coordinatorId" class="form-label">Assign Coordinator</label>
-                        <select id="coordinatorId" th:field="*{coordinatorId}" class="form-select">
-                            <option value="">-- Unassigned --</option>
-                            <option th:each="coord : ${coordinators}"
-                                    th:value="${coord.id}"
-                                    th:text="${coord.name} + ' (' + ${coord.email} + ')'">
-                            </option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="status" class="form-label">Event Status</label>
-                        <select id="status" th:field="*{status}" class="form-select"
-                                th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'">
-                            <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.displayName}"></option>
-                        </select>
-                        <div class="invalid-feedback" th:errors="*{status}"></div>
-                    </div>
-                </div>
-
-                <div class="mt-4 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary"
-                            th:text="${isEdit} ? 'Update Event' : 'Create Event'">Save</button>
-                    <a th:href="@{/admin/events}" class="btn btn-outline-secondary">Cancel</a>
-                </div>
-            </form>
-        </div>
+        <h3 class="fw-bold mb-4" th:text="${isEdit} ? 'Edit Club Event' : 'Create Club Event'">Event Form</h3>
+        <form th:action="${isEdit} ? @{/admin/events/{id}(id=${eventForm.id})} : @{/admin/events}"
+              th:object="${eventForm}" method="post" enctype="multipart/form-data" novalidate>
+            <div th:replace="~{fragments/event-form :: fields(${eventForm}, ${clubs}, ${categories}, ${statuses})}"></div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary" th:text="${isEdit} ? 'Update Event' : 'Create Event'">Save</button>
+                <a th:href="@{/admin/events}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
     </div>
 </main>
 

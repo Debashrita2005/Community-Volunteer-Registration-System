@@ -7,14 +7,14 @@
 <main class="container text-center py-5">
     <div class="card p-5 mx-auto" style="max-width: 560px;">
         <i class="bi bi-compass display-1 text-warning mb-3"></i>
-        <h2 class="fw-bold">404 - Resource Not Found</h2>
+        <h2 class="fw-bold">404 - Page Not Found</h2>
         <p class="text-muted mb-4"
-           th:text="${errorMessage != null} ? ${errorMessage} : 'The page or record you requested could not be found.'">
-            The page or record you requested could not be found.
+           th:text="${errorMessage != null ? errorMessage : 'The requested BCET club, event, or page could not be found.'}">
+            The requested resource could not be found.
         </p>
         <div class="d-flex justify-content-center gap-2">
             <a th:href="@{/}" class="btn btn-primary">Return Home</a>
-            <a th:href="@{/events}" class="btn btn-outline-secondary">Browse Events</a>
+            <a th:href="@{/events}" class="btn btn-outline-success">Browse Events</a>
         </div>
     </div>
 </main>
