@@ -146,17 +146,4 @@ mvn test
 
 ---
 
-## Environment Variables & Deployment (Railway)
-
-| Variable | Purpose |
-| :--- | :--- |
-| `PORT` | HTTP port bound by embedded Tomcat on Railway |
-| `DATABASE_URL` / `PG*` | PostgreSQL connection credentials |
-| `APP_BASE_URL` | Base URL embedded in certificate QR verification links |
-| `SPRING_PROFILES_ACTIVE` | Active Spring profile (`prod` on Railway, `h2` locally) |
-
-Deploy directly with the Railway CLI:
-
-```bash
-railway up --detach
-```
+**Made by Debashrita Mandal**
