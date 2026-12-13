@@ -262,7 +262,7 @@ public class AdminEventController {
             @AuthenticationPrincipal CustomUserDetails principal,
             RedirectAttributes redirectAttributes) {
         try {
-            operationsService.markAttendance(id, principal.getId(), true, regId, present);
+            operationsService.markAttendance(id, regId, present, principal.getId(), true);
             redirectAttributes.addFlashAttribute("successMessage",
                     "Attendance marked as " + (present ? "Present" : "Absent") + ".");
         } catch (BusinessException ex) {
