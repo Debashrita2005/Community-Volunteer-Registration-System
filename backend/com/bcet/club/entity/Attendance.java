@@ -41,6 +41,11 @@ public class Attendance {
     @Column(nullable = false)
     private boolean present;
 
+    @jakarta.validation.constraints.Min(0)
+    @Column(nullable = false)
+    @Builder.Default
+    private int hoursCompleted = 0;
+
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "marked_by_id", nullable = false, foreignKey = @ForeignKey(name = "fk_bcet_att_marked_by"))

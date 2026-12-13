@@ -53,6 +53,11 @@ public final class EventSpecification {
                     ));
                 }
 
+                if (StringUtils.hasText(criteria.getLocation())) {
+                    String locPattern = "%" + criteria.getLocation().trim().toLowerCase() + "%";
+                    predicates.add(cb.like(cb.lower(root.get("venue")), locPattern));
+                }
+
                 if (criteria.getClubId() != null) {
                     predicates.add(cb.equal(clubJoin.get("id"), criteria.getClubId()));
                 }

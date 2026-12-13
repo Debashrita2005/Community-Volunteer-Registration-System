@@ -14,8 +14,8 @@
     <groupId>com.bcet</groupId>
     <artifactId>bcet-club-event-system</artifactId>
     <version>1.0.0</version>
-    <name>BCET Club and Event Management System</name>
-    <description>Club and event portal for Bengal College of Engineering and Technology (BCET), Durgapur</description>
+    <name>BCET Volunteer Hub</name>
+    <description>BCET Volunteer Hub — Serve. Track. Get Certified. Community Volunteer Registration System for BCET, Durgapur</description>
 
     <properties>
         <java.version>17</java.version>

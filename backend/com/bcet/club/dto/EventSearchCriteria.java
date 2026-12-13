@@ -13,6 +13,7 @@ import java.time.LocalDate;
 public class EventSearchCriteria {
 
     private String keyword;
+    private String location;
     private Long clubId;
     private EventCategory category;
 

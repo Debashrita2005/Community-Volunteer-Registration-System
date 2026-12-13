@@ -5,8 +5,12 @@ package com.bcet.club.entity;
  */
 public enum RegistrationStatus {
     PENDING("Pending"),
+    APPLIED("Applied"),
     APPROVED("Approved"),
     REJECTED("Rejected"),
+    WITHDRAWN("Withdrawn"),
+    ATTENDED("Attended"),
+    COMPLETED("Completed"),
     CANCELLED("Cancelled");
 
     private final String displayName;
