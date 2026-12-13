@@ -73,6 +73,13 @@ public class User {
     @Column(length = 200)
     private String availability;
 
+    @Size(max = 40, message = "Employee ID must not exceed 40 characters")
+    @Column(name = "employee_id", length = 40)
+    private String employeeId;
+
+    @Column(name = "profile_image_path", length = 255)
+    private String profileImagePath;
+
     @Size(max = 40, message = "Roll number must not exceed 40 characters")
     @Column(name = "roll_number", unique = true, length = 40)
     private String rollNumber;

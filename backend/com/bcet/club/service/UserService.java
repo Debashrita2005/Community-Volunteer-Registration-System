@@ -22,6 +22,8 @@ public interface UserService {
 
     User updateProfile(Long userId, UserProfileDto dto);
 
+    User save(User user);
+
     void changePassword(Long userId, ChangePasswordRequest request);
 
     String createPasswordResetToken(String email);

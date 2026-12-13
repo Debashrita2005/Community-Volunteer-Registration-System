@@ -26,4 +26,5 @@ public class UserProfileDto {
 
     @Size(max = 10)
     private String section;
+    private String employeeId;
 }

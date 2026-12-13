@@ -128,6 +128,15 @@ public class UserServiceImpl implements UserService {
         if (dto.getSection() != null) {
             user.setSection(StringUtils.hasText(dto.getSection()) ? dto.getSection().trim().toUpperCase() : null);
         }
+        if (dto.getEmployeeId() != null) {
+            user.setEmployeeId(StringUtils.hasText(dto.getEmployeeId()) ? dto.getEmployeeId().trim().toUpperCase() : null);
+        }
+        return userRepository.save(user);
+    }
+
+    @Override
+    @Transactional
+    public User save(User user) {
         return userRepository.save(user);
     }
 
