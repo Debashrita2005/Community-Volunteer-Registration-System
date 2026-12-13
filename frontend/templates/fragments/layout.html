@@ -45,7 +45,13 @@
 
                     <!-- Student Links -->
                     <li class="nav-item" sec:authorize="hasRole('STUDENT')">
+                        <a class="nav-link" th:href="@{/events}">Explore Events</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('STUDENT')">
                         <a class="nav-link" th:href="@{/student/dashboard}">My Dashboard</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('STUDENT')">
+                        <a class="nav-link" th:href="@{/profile}">My Profile</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasRole('STUDENT')">
                         <a class="nav-link" th:href="@{/student/certificates}">My Certificates</a>
