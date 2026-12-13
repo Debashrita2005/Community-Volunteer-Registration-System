@@ -572,3 +572,23 @@ h1, h2, h3, h4, h5, h6, .font-display {
   background: var(--color-surface-container-lowest) !important;
   border: 1px solid var(--color-outline-variant) !important;
 }
+
+/* Fix Header Subtitle & Sign-In Button Contrast on White Navbar */
+.bcet-navbar .navbar-brand span {
+  color: var(--color-on-surface-variant) !important;
+}
+
+.bcet-navbar .navbar-brand .fw-bold {
+  color: var(--color-on-surface) !important;
+}
+
+.bcet-navbar .btn-outline-light,
+.bcet-navbar .text-light {
+  color: var(--color-primary) !important;
+  border-color: var(--color-outline-variant) !important;
+}
+
+.bcet-navbar .btn-outline-light:hover {
+  background-color: var(--color-primary-tint) !important;
+  border-color: var(--color-primary) !important;
+}
