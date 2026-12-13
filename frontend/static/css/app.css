@@ -592,3 +592,12 @@ h1, h2, h3, h4, h5, h6, .font-display {
   background-color: var(--color-primary-tint) !important;
   border-color: var(--color-primary) !important;
 }
+
+/* Force all header text to pure black */
+.bcet-navbar .navbar-brand,
+.bcet-navbar .navbar-brand span,
+.bcet-navbar .nav-link,
+.bcet-navbar .btn-outline-light,
+.bcet-navbar .text-light {
+  color: #000000 !important;
+}
