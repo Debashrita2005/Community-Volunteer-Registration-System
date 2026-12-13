@@ -44,6 +44,8 @@ public class StudentController {
             redirectAttributes.addFlashAttribute("successMessage", msg);
         } catch (DuplicateResourceException | BusinessException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Unable to complete registration: " + ex.getMessage());
         }
         return "redirect:/events/" + eventId;
     }
