@@ -139,12 +139,17 @@ p, label, td, th, .form-label, .card-title, .card-text {
     letter-spacing: -0.02em;
 }
 
+.bcet-navbar .navbar-nav {
+    gap: 0.35rem;
+    align-items: center;
+}
+
 .bcet-navbar .nav-link {
     color: rgba(250, 247, 242, 0.94) !important;
     font-weight: 700;
-    font-size: 0.89rem;
+    font-size: 0.86rem;
     white-space: nowrap;
-    padding: 0.4rem 0.7rem !important;
+    padding: 0.45rem 0.75rem !important;
     border-radius: 9999px;
     transition: background-color 0.2s var(--apple-ease), color 0.2s ease;
 }
