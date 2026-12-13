@@ -1,6 +1,6 @@
-# Community Volunteer Registration System
+# BCET Volunteer Hub
 
-**Bengal College of Engineering and Technology (BCET), Durgapur** — Official Club & Event Management Portal.
+**Serve. Track. Get Certified.** — Bengal College of Engineering and Technology (BCET), Durgapur.
 
 🌐 **Live Demo:** [https://community-volunteer-registration-system-production.up.railway.app/](https://community-volunteer-registration-system-production.up.railway.app/)
 
@@ -8,7 +8,7 @@
 
 ## Overview
 
-The **Community Volunteer Registration System** is a full-stack web application built with **Java 17, Spring Boot 3, Spring Security, Spring Data JPA, Thymeleaf, and MySQL**. It provides a unified portal for BCET students to discover official campus clubs (**Robonixx**, **GDG on BCET**, **Cyber Cell**, **Code Vision**, **NSS**), register for events, track attendance, and download QR-verified PDF participation certificates.
+The **BCET Volunteer Hub** is a full-stack web application built with **Java 17, Spring Boot 3.4.3, Spring Security, Spring Data JPA, Thymeleaf, and MySQL**. It provides a unified portal for BCET volunteers to register, discover campus drives & clubs (**Robonixx**, **GDG on BCET**, **Cyber Cell**, **Code Vision**, **NSS**), track attendance & hours, submit feedback, and download QR-verified PDF certificates.
 
 ---
 
