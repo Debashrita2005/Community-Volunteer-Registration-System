@@ -44,7 +44,7 @@ public class CertificatePdfGenerator {
             PdfWriter writer = PdfWriter.getInstance(document, out);
             document.open();
 
-            drawCertificateBorder(writer.getDirectContent(), document.getPageSize());
+            drawCertificateBorder(writer.getDirectContentUnder(), document.getPageSize());
 
             User student = certificate.getStudent();
             Event event = certificate.getEvent();
@@ -88,6 +88,16 @@ public class CertificatePdfGenerator {
                     Element.ALIGN_RIGHT));
             document.add(header);
 
+            // Certificate Body (wrapped in PdfPTable for reliable rendering)
+            PdfPTable bodyTable = new PdfPTable(1);
+            bodyTable.setWidthPercentage(100);
+            bodyTable.setSpacingAfter(18f);
+
+            PdfPCell bodyCell = new PdfPCell();
+            bodyCell.setBorder(Rectangle.NO_BORDER);
+            bodyCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            bodyCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+
             // Certificate Headline
             Paragraph heading = new Paragraph(
                     "CERTIFICATE OF PARTICIPATION",
@@ -95,31 +105,37 @@ public class CertificatePdfGenerator {
             heading.setAlignment(Element.ALIGN_CENTER);
             heading.setSpacingBefore(6f);
             heading.setSpacingAfter(10f);
-            document.add(heading);
+            bodyCell.addElement(heading);
 
             Paragraph presentedTo = new Paragraph(
                     "THIS CERTIFICATE IS PROUDLY PRESENTED TO",
                     FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, GOLD));
             presentedTo.setAlignment(Element.ALIGN_CENTER);
             presentedTo.setSpacingAfter(8f);
-            document.add(presentedTo);
+            bodyCell.addElement(presentedTo);
 
             // Student Name
+            String studentDisplayName = student.getName() != null && !student.getName().isBlank()
+                    ? student.getName()
+                    : student.getEmail();
             Paragraph studentNameP = new Paragraph(
-                    student.getName(),
+                    studentDisplayName,
                     FontFactory.getFont(FontFactory.TIMES_BOLD, 26, PRIMARY_BLUE));
             studentNameP.setAlignment(Element.ALIGN_CENTER);
             studentNameP.setSpacingAfter(4f);
-            document.add(studentNameP);
+            bodyCell.addElement(studentNameP);
 
             String deptText = student.getDepartment() != null ? student.getDepartment().name() : "BCET";
             String yearText = student.getYear() != null ? ("  |  Year " + student.getYear()) : "";
+            String rollText = student.getRollNumber() != null && !student.getRollNumber().isBlank()
+                    ? ("Roll No: " + student.getRollNumber() + "  |  ")
+                    : "";
             Paragraph studentMetaP = new Paragraph(
-                    "Roll No: " + student.getRollNumber() + "  |  Department: " + deptText + yearText,
+                    rollText + "Department: " + deptText + yearText,
                     FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10.5f, MUTED));
             studentMetaP.setAlignment(Element.ALIGN_CENTER);
             studentMetaP.setSpacingAfter(14f);
-            document.add(studentMetaP);
+            bodyCell.addElement(studentMetaP);
 
             // Participation Narrative
             String formattedDateRange = event.getDateTo() != null && !event.getDateFrom().equals(event.getDateTo())
@@ -140,8 +156,11 @@ public class CertificatePdfGenerator {
             bodyP.setLeading(18f);
             bodyP.setIndentationLeft(36f);
             bodyP.setIndentationRight(36f);
-            bodyP.setSpacingAfter(22f);
-            document.add(bodyP);
+            bodyP.setSpacingAfter(6f);
+            bodyCell.addElement(bodyP);
+
+            bodyTable.addCell(bodyCell);
+            document.add(bodyTable);
 
             // Footer: Principal Signatory | QR Code + Cert ID | Coordinator Signatory
             PdfPTable footer = new PdfPTable(new float[]{2.2f, 2.0f, 2.2f});
