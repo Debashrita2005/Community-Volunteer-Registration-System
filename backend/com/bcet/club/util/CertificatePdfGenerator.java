@@ -145,7 +145,7 @@ public class CertificatePdfGenerator {
                     "for successfully participating in \"%s\" (%s) hosted by %s on %s at %s.",
                     event.getTitle(),
                     event.getCategory().getDisplayName(),
-                    event.getClub() != null ? event.getClub().getName() : "BCET Volunteer Hub",
+                    event.getClub() != null ? event.getClub().getName() : "UnityServe",
                     formattedDateRange,
                     event.getVenue()
             );
