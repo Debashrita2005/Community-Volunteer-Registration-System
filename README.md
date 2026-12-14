@@ -1,149 +1,332 @@
-# BCET Volunteer Hub — Community Volunteer Registration System
+<div align="center">
 
-> **Serve. Track. Get Certified.**
+# Community Volunteer Registration System
 
-![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.3-brightgreen?logo=springboot&logoColor=white)
-![Maven](https://img.shields.io/badge/Maven-3.9+-blue?logo=apachemaven&logoColor=white)
-![Database](https://img.shields.io/badge/PostgreSQL%20%7C%20H2-JPA-336791?logo=postgresql&logoColor=white)
-![Railway](https://img.shields.io/badge/Deployed%20on-Railway-0B0D0E?logo=railway&logoColor=white)
+**Bengal College of Engineering and Technology (BCET), Durgapur — Official Club & Event Management Portal.**
 
-**BCET Volunteer Hub** is a full-stack, server-rendered **Community Volunteer Registration & Event Management Platform** built for **Bengal College of Engineering & Technology (BCET), Durgapur**. It streamlines how students discover and join community service initiatives—such as blood donation camps, tree plantations, cleanliness drives, and educational campaigns—while giving administrators end-to-end control over event hosting, application approvals, attendance tracking, participation hours, and QR-verified PDF certificate issuance.
+One portal where students discover clubs, register for events and volunteer drives, get attendance recorded, and download certificates that anyone can verify with a QR scan.
 
-- **Live Application:** https://community-volunteer-registration-system-production.up.railway.app/
-- **Source Repository:** https://github.com/Debashrita2005/Community-Volunteer-Registration-System
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Railway-0B0D0E?style=flat-square&logo=railway&logoColor=white)](https://community-volunteer-registration-system-production.up.railway.app/)
+[![Java](https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=openjdk&logoColor=white)](https://adoptium.net/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.3-6DB33F?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Spring Security](https://img.shields.io/badge/Spring%20Security-6-6DB33F?style=flat-square&logo=springsecurity&logoColor=white)](https://spring.io/projects/spring-security)
+[![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?style=flat-square&logo=mysql&logoColor=white)](https://www.mysql.com/)
+![Tests](https://img.shields.io/badge/Tests-44%20passing-2ea44f?style=flat-square)
 
----
+🌐 **Live Demo:** https://community-volunteer-registration-system-production.up.railway.app/
 
-## Why BCET Volunteer Hub?
-
-Managing campus and community volunteering through spreadsheets, paper sign-in sheets, and manual certificate design leads to duplicate registrations, lost attendance records, and unverified certificates. **BCET Volunteer Hub** solves this in a single, unified Java/Spring Boot platform:
-
-1. **Centralized Discovery:** Volunteers browse upcoming drives with real-time seat availability and multi-criteria filtering (keyword, category, location, and date range).
-2. **Accountable Participation:** Every registration is tracked from `APPLIED` through `APPROVED`, `ATTENDED`, and `COMPLETED`, with automatic duplicate and capacity checks.
-3. **Verified Impact:** Administrators record Present/Absent attendance and exact participation hours, which roll up directly to each volunteer's profile.
-4. **Tamper-Evident Certification:** Upon event completion, OpenPDF generates A4 landscape certificates embedded with a unique Certificate ID and a ZXing QR code that resolves to the public `/verify` endpoint.
+</div>
 
 ---
 
-## Core Features
+## Overview
 
-| Module | Capabilities |
+The **Community Volunteer Registration System** is a full-stack web application built with **Java 17, Spring Boot 3, Spring Security, Spring Data JPA, Thymeleaf, and MySQL**. It provides a unified portal for BCET students to discover official campus clubs (**Robonixx, GDG on BCET, Cyber Cell, Code Vision, NSS**), register for events, track attendance, and download QR-verified PDF participation certificates.
+
+It serves three kinds of users (**Students**, **Club Heads** and a **Super Admin**), and each gets a dashboard built for their job.
+
+## The Problem and Our Solution
+
+| Problem on campus today | How this system addresses it |
 | :--- | :--- |
-| **Home Page** | Civic hero section, live impact counters, upcoming community drives, service tracks, and direct registration CTA |
-| **Volunteer Registration** | Full name, age, email, phone, address, skills, interests, availability, department, year, college roll number, and `.jpg`/`.jpeg` profile photo upload |
-| **Role-Based Authentication** | Separate **Student/Volunteer** and **Admin** login & signup flows (Admin registration uses **Employee ID**), BCrypt password hashing, CSRF protection, and password visibility toggle |
-| **Volunteer Dashboard** | View/edit profile, track participation status (`APPLIED`, `APPROVED`, `REJECTED`, `WITHDRAWN`, `ATTENDED`, `COMPLETED`), monitor total hours, and download certificates |
-| **Event Management** | Create, update, start, complete, and delete drives across *Blood Donation*, *Tree Plantation*, *Cleanliness Drive*, *Educational Campaign*, and *Other* |
-| **Event Registration** | Apply for or withdraw from upcoming events with duplicate-registration prevention and seat capacity enforcement |
-| **Search & Filter** | Filter drives by keyword, category, venue/location, and date range with URL-preserved state and pagination |
-| **Admin Dashboard** | Manage volunteers, approve/reject registrations, host/manage events, review event/club requests, and export rosters to CSV |
-| **Attendance & Hours** | Record Present/Absent status and participation hours per volunteer per event; totals roll up to volunteer profiles |
-| **Feedback System** | Volunteers submit 1–5 star ratings and written feedback after completing an event; visible to administrators |
-| **Certificate Generation** | OpenPDF A4 landscape PDF certificates with customizable college logo, Principal & Coordinator signatories, unique Certificate ID, and ZXing QR code linking to `/verify` |
+| Events are announced on scattered chat groups and posters, so students miss them | A single public directory of clubs and events with live seat availability |
+| Sign-ups run on paper or ad-hoc forms with duplicate entries and no capacity control | Registration rules enforced in code: duplicates, deadlines and capacity |
+| Attendance is taken on paper and certificates are typed by hand | Manual or QR check-in, with PDF certificates generated automatically for present participants |
+| Certificates can be forged | Every certificate carries a unique number and QR code, checked on a public `/verify` page |
+| Clubs report to the college manually | Role-based dashboards, Chart.js analytics and CSV exports |
 
----
+## Key Features
 
-## User Journeys
+- **Official BCET Clubs Directory:** Showcases Robonixx, GDG on BCET, Cyber Cell, Code Vision, and NSS with official logos, descriptions, and dynamic event visibility.
+- **Role-Based Access Control (RBAC):**
+  - **Student:** Sign up/sign in with college details, browse clubs & events, register or cancel, track attendance, submit event/club proposals, and download PDF certificates.
+  - **Club Head:** Manage their club's events, approve/reject registrations, mark attendance (manual or QR check-in), mark events completed, and export participant CSVs.
+  - **Super Admin:** Manage clubs, assign Club Heads, host/manage any event, approve/reject student proposals, manage students, configure certificate branding, view Chart.js analytics, and export college-wide CSV reports.
+- **Host an Event & Poster Upload:** Supports multi-day events (`dateFrom` / `dateTo`), online/offline mode, optional external registration form links, seat capacity limits, and validated poster uploads (JPG/PNG/WEBP, max 2 MB) with live preview.
+- **Automated Registration & Attendance Rules:** Prevents duplicate registrations, enforces capacity and deadline checks, supports auto/manual approval, and triggers in-app notifications & scheduled reminders.
+- **Student Event & Club Proposals:** Students can request new events or clubs, which are reviewed and approved/rejected by the Super Admin before going live.
+- **Certificates & Public QR Verification:** Generates A4 landscape PDF certificates (OpenPDF) with embedded QR codes (ZXing) and a public `/verify/{certificateNumber}` endpoint for instant authenticity checks.
+- **CSV Reports & Injection Protection:** Exports UTF-8 with BOM CSVs (Apache Commons CSV) for Excel compatibility with formula-injection protection and role-based download restrictions.
+- **Security & Performance:** BCrypt password hashing, CSRF protection, IDOR prevention, Thymeleaf template caching, GZIP compression, and browser asset caching.
+- **UI/UX:** Apple-inspired Maroon & Beige theme with responsive Bootstrap 5 layout, bold single-line navigation, and password visibility toggles.
 
-### Volunteer Journey
-1. **Register & Complete Profile:** Sign up as a Student/Volunteer with contact details, skills, interests, availability, and a `.jpg`/`.jpeg` profile photo.
-2. **Explore & Apply:** Filter upcoming community drives by category, location, or date and apply for open shifts.
-3. **Participate & Track:** View approval status on the Volunteer Dashboard and attend the drive.
-4. **Get Certified & Review:** Once marked Present and the event is completed, download the personalized QR-verified PDF certificate and submit event feedback.
+### Event categories
 
-### Administrator Journey
-1. **Sign Up & Configure:** Register as an Admin using an **Employee ID** and configure institutional branding, college logo, and signatory details in **Cert Settings**.
-2. **Host & Manage Events:** Create community drives with category, venue, date/time, capacity, and approval mode.
-3. **Approve & Record Attendance:** Review volunteer applications, mark Present/Absent attendance with hours, and mark the event as **Completed**.
-4. **Issue & Export:** Issue certificates to attended volunteers and export event rosters to CSV.
+`Workshop` · `Hackathon` · `Seminar` · `Competition` · `Social Service` · `Cultural` · `Other`
 
----
+The **Social Service** category, together with the **NSS** unit, covers community drives such as blood donation and outreach events.
 
-## Tech Stack & Architecture
+## Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Backend** | Java 17, Spring Boot 3.4.3, Spring Web (MVC), Spring Validation |
+| **Security & Auth** | Spring Security 6, BCrypt Password Hashing, Role-Based Redirects |
+| **Database** | Spring Data JPA (Hibernate), MySQL 8 (Production), H2 (Local Dev) |
+| **Frontend** | Thymeleaf, Bootstrap 5.3.3, Bootstrap Icons, Chart.js 4.4.3, Plus Jakarta Sans, Custom CSS (`app.css`) |
+| **Documents & Exports** | OpenPDF 2.0.3 (Certificates), ZXing 3.5.3 (QR Codes), Apache Commons CSV 1.12.0 (Reports) |
+| **Utilities** | Lombok, ModelMapper 3.2.1, Spring Mail (optional SMTP notifications) |
+| **Testing** | JUnit 5, Spring Boot Test, MockMvc, Spring Security Test |
+| **Deployment** | Railway (App + MySQL), Maven |
+
+## Website User Flow Diagram
 
 ```mermaid
 flowchart LR
-    U["Browser (Volunteer / Admin)"] -->|"HTTPS / Thymeleaf SSR"| SEC["Spring Security (BCrypt + CSRF)"]
-    SEC --> CTRL["Spring MVC Controllers"]
-    CTRL --> SVC["Service Layer (DTOs via ModelMapper)"]
-    SVC --> REPO["Spring Data JPA Repositories"]
-    REPO --> DB[("PostgreSQL (Railway) / H2 (Local)")]
-    SVC --> PDF["OpenPDF + ZXing QR Generator"]
-    SVC --> CSV["Apache Commons CSV Export"]
-    SVC --> STORE["File Storage (Profile Pics / Logos / Posters)"]
+    A["Home & Clubs"] --> B{"User Action"}
+    B -->|Browse| C["Club Events & Details"]
+    B -->|Verify| D["QR Certificate Check"]
+    B -->|Sign In| E["Auth Portal"]
+    E -->|STUDENT| F["Student Dashboard"]
+    F --> F1["Register / Cancel"]
+    F --> F2["Request Event / Club"]
+    F --> F3["PDF Certificate"]
+    E -->|CLUB_HEAD| G["Club Head Dashboard"]
+    G --> G1["Manage Club Events"]
+    G --> G2["Approve / Reject"]
+    G --> G3["Attendance & Complete"]
+    G --> G4["Export Club CSV"]
+    E -->|SUPER_ADMIN| H["Super Admin Dashboard"]
+    H --> H1["Clubs & Heads"]
+    H --> H2["Host & Manage Events"]
+    H --> H3["Review Proposals"]
+    H --> H4["Analytics & CSV"]
 ```
 
-- **Backend:** Java 17, Spring Boot 3.4.3 (`spring-boot-starter-web`, `spring-boot-starter-security`, `spring-boot-starter-data-jpa`, `spring-boot-starter-validation`)
-- **Frontend:** Thymeleaf (server-rendered), Bootstrap 5, Bootstrap Icons, custom CSS design tokens
-- **PDF & QR:** OpenPDF 2.0.3, ZXing 3.5.3
-- **Mapping & Export:** ModelMapper 3.2.1, Apache Commons CSV 1.12.0
-- **Database:** PostgreSQL (production on Railway), H2 file/in-memory (local development & tests)
-- **Build & Test:** Maven, JUnit 5, Mockito
-
----
-
-## End-to-End Workflow
+## Technical Architecture Diagram
 
 ```mermaid
 flowchart TD
-    A["1. Volunteer Registers & Logs In"] --> B["2. Explores & Filters Community Drives"]
-    B --> C["3. Applies for Event Shift"]
-    C --> D{"Admin Approval"}
-    D -->|"Approved"| E["4. Participates in Event"]
-    D -->|"Rejected"| F["Status: REJECTED"]
-    E --> G["5. Admin Marks Attendance (Present + Hours)"]
-    G --> H["6. Admin Completes Event & Issues Certificate"]
-    H --> I["7. Volunteer Downloads PDF Certificate & Submits Feedback"]
-    I --> J["8. Anyone Verifies Certificate via QR / /verify"]
+    UI["Frontend: Thymeleaf + Bootstrap 5 + Chart.js"]
+    SEC["Auth & Security: Spring Security 6 + BCrypt"]
+    CTRL["Backend: Spring MVC Controllers & Services"]
+    UTIL["Documents: OpenPDF + ZXing QR + OpenCSV"]
+    DB[("Database: MySQL (Prod) / H2 (Local)")]
+    UI -->|HTTPS| SEC
+    SEC -->|Authenticated| CTRL
+    CTRL --> UTIL
+    CTRL -->|Spring Data JPA| DB
 ```
 
----
+## Structural Codebase Flow
 
-## Security & Data Integrity
+```mermaid
+flowchart TD
+    ROOT["Repository Root (pom.xml)"]
+    ROOT --> AUTH["auth/ — SecurityConfig, CustomUserDetailsService, AuthController, Config"]
+    ROOT --> BACK["backend/ — Controllers, Services, Repositories, Entities, DTOs, Utils"]
+    ROOT --> FRONT["frontend/ — Thymeleaf Templates, CSS, Club Logos"]
+    ROOT --> DB["database/ — application.properties, schema.sql, data.sql"]
+    ROOT --> TEST["tests/ — JUnit 5 & MockMvc Test Suites"]
+```
 
-- **Authentication & Passwords:** Spring Security form-based authentication with `BCryptPasswordEncoder` and role-based route protection (`ROLE_STUDENT` / `ROLE_ADMIN`).
-- **CSRF Protection:** Enabled across all state-changing forms and actions.
-- **Input Validation:** Bean Validation (`@Valid`) on registration, event creation, and feedback forms.
-- **Business Guards:** Prevents duplicate event registrations, enforces seat limits, blocks attendance marking on unstarted events, and restricts certificate issuance to attended/completed participants.
+## Data Model
 
----
+```mermaid
+erDiagram
+    USER ||--o{ REGISTRATION : makes
+    EVENT ||--o{ REGISTRATION : receives
+    REGISTRATION ||--o| ATTENDANCE : "has"
+    USER ||--o{ CERTIFICATE : earns
+    EVENT ||--o{ CERTIFICATE : issues
+    CLUB ||--o{ EVENT : hosts
+    CLUB ||--o{ CLUB_MEMBERSHIP : has
+    USER ||--o{ CLUB_MEMBERSHIP : holds
+    USER ||--o{ NOTIFICATION : receives
+    USER ||--o{ PROPOSAL_REQUEST : submits
+    USER ||--o{ PASSWORD_RESET_TOKEN : requests
+    USER {
+        string name
+        string email
+        string rollNumber
+        enum department
+        enum role "STUDENT, CLUB_HEAD, SUPER_ADMIN"
+    }
+    EVENT {
+        string title
+        enum category
+        date dateFrom
+        date dateTo
+        int maxCapacity
+        datetime registrationDeadline
+        enum status "UPCOMING, ONGOING, COMPLETED, CANCELLED"
+        boolean autoApprove
+        boolean certificateEnabled
+        string qrCheckInToken
+    }
+    REGISTRATION {
+        enum status "PENDING, APPROVED, REJECTED, CANCELLED"
+        datetime registeredAt
+    }
+    ATTENDANCE {
+        boolean present
+        datetime markedAt
+    }
+    CERTIFICATE {
+        string certificateNumber
+        string verificationCode
+        date issuedDate
+    }
+```
+
+Supporting tables: `certificate_config` (college name, logo, principal and coordinator names, titles and signatures) and `proposal_requests` (event requests and club-formation requests with admin remarks).
+
+## How It Works: Event Lifecycle and Business Rules
+
+1. **Host.** A Club Head or the Super Admin creates an event with dates, venue, mode, capacity, deadline, approval mode and an optional poster. Each event gets its own random QR check-in token.
+2. **Register.** A student registers. The service checks, in order, that:
+   - the account is an active student account;
+   - the club is active;
+   - the event is `UPCOMING` and not in the past;
+   - the registration deadline has not passed;
+   - the student is not already registered, and has not been rejected earlier for the same event;
+   - seats are still available.
+   Registration is approved automatically or goes to the Club Head, depending on the event's approval mode. Students can cancel only before the event starts.
+3. **Attend.** On the day, attendance is marked manually by the Club Head or Admin, or the student scans the event's QR code (`/club-head/events/{eventId}/checkin-qr` shows the code, and it leads to `/student/checkin`).
+4. **Complete and certify.** When the event is marked `COMPLETED`, eligible certificates are published. A certificate is issued only to a student who is `APPROVED` and marked present, for a `COMPLETED` event with certificates enabled. Certificate numbers follow the pattern `BCET-<CLUBCODE>-<YEAR>-…`.
+5. **Verify.** Anyone can open `/verify/{certificateNumber}`, or scan the QR printed on the PDF, to confirm a certificate is genuine.
+
+**Notifications.** Students receive in-app notifications for registration received, approved or rejected, event reminders, cancellations, reschedules and certificate readiness. A daily scheduler sends 24-hour reminders (default `08:00`, configurable with `REMINDER_CRON`). Email delivery is optional and off by default.
+
+## Security
+
+| Area | Implementation |
+| :--- | :--- |
+| **Passwords** | BCrypt hashing; password reset through expiring, single-use tokens |
+| **Authorization** | Spring Security 6 URL rules (`/admin/**` Super Admin, `/club-head/**` Club Head, `/student/**` Student) plus method security |
+| **Ownership checks (IDOR)** | Services verify that a Club Head acts only on their own club's events and registrations |
+| **CSRF** | Enabled for all forms |
+| **Sessions** | Invalidated on logout, `JSESSIONID` cookie deleted |
+| **Access denied** | Custom 403, 404 and 500 pages |
+| **CSV exports** | Cells starting with `=`, `+`, `-` or `@` are neutralized to block formula injection; exports restricted by role |
+| **Uploads** | Extension and content-type allow-list (PNG, JPG, JPEG, WEBP) with a 2 MB limit |
+| **Registration** | Optional college email-domain restriction (`ALLOWED_EMAIL_DOMAIN`) |
+| **Secrets** | Database credentials and the admin password come from environment variables, never from code |
 
 ## Project Structure
 
 ```text
-├── auth/                  # Spring Security config, AuthController, CustomUserDetailsService
-├── backend/               # Entities, Repositories, Services, Controllers, DTOs, PDF/QR Utils
-├── database/              # Application properties, Flyway/SQL scripts & seed data
-├── frontend/              # Thymeleaf templates (fragments, auth, events, admin, dashboard) & static assets
-├── tests/                 # JUnit 5 + Mockito unit & integration tests
-└── pom.xml                # Maven build configuration
+Community-Volunteer-Registration-System/
+├── pom.xml                  # Maven build (custom source folders: backend, auth, frontend, database, tests)
+├── auth/                    # Spring Security, user details, role-based login redirect, AuthController, config
+│   └── com/bcet/club/{config,controller,security}
+├── backend/                 # Application core
+│   └── com/bcet/club/{controller,service,service/impl,repository,entity,dto,exception,util}
+├── frontend/
+│   ├── templates/           # Thymeleaf views: home, auth, admin, club-head, student, events, clubs,
+│   │                        # profile, notifications, verify, error, fragments
+│   └── static/              # css/app.css and club logos in images/clubs
+├── database/                # application.properties, application-h2.properties, schema.sql, data.sql
+└── tests/                   # JUnit 5 unit tests and MockMvc integration tests
 ```
 
----
+## Local Setup
 
-## Local Setup & Running
-
-### Prerequisites
-- **Java 17** (or Java 21 with Maven)
-- **Maven 3.9+**
-
-### Run Locally (H2 Profile)
+**Prerequisites:** Java 17+ and Maven 3.8+.
 
 ```bash
-# Build the application
-mvn -B package -DskipTests
+# Build the project
+mvn clean package
 
-# Run on http://localhost:8091
+# Run locally with H2
 java -jar target/bcet-club-event-system-1.0.0.jar --spring.profiles.active=h2 --server.port=8091
 ```
 
-### Run Tests
+Open in browser: http://localhost:8091
+
+**Local administrator.** With the `h2` profile the Super Admin is seeded as `superadmin@bcetdgp.ac.in` with the password `Admin@123`. This is for local development only; set `DEFAULT_ADMIN_PASSWORD` to your own value for any shared or hosted environment.
+
+Run against MySQL instead:
+
+```bash
+export DB_URL="jdbc:mysql://localhost:3306/bcet_club_db?useSSL=false&serverTimezone=UTC"
+export DB_USERNAME=root
+export DB_PASSWORD=your-password
+export DEFAULT_ADMIN_PASSWORD=choose-a-strong-password
+java -jar target/bcet-club-event-system-1.0.0.jar
+```
+
+On first start, the five official clubs, the Super Admin account and default certificate settings are created automatically. `database/data.sql` contains optional sample club heads and students for demos (enable with `SQL_INIT_MODE=always`); never enable it on a production database.
+
+## Configuration Reference
+
+### Required in production (Railway)
+
+| Variable | Description |
+| :--- | :--- |
+| `DB_URL` | MySQL JDBC connection string |
+| `DB_USERNAME` | MySQL username |
+| `DB_PASSWORD` | MySQL password |
+| `DEFAULT_ADMIN_PASSWORD` | Initial Super Admin password |
+
+### Optional
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `PORT` / `SERVER_PORT` | `8080` | HTTP port |
+| `DEFAULT_ADMIN_EMAIL` | `superadmin@bcetdgp.ac.in` | Super Admin login email |
+| `DEFAULT_ADMIN_NAME` | `BCET Super Admin` | Super Admin display name |
+| `ALLOWED_EMAIL_DOMAIN` | `(any)` | Restrict sign-up to one email domain |
+| `UPLOAD_DIR` | `uploads` | Folder for posters, logos and signatures |
+| `APP_BASE_URL` | `http://localhost:8080` | Base URL used in QR codes and emails |
+| `MAIL_ENABLED` | `false` | Turn on SMTP email notifications |
+| `MAIL_HOST` / `MAIL_PORT` | `smtp.gmail.com` / `587` | SMTP server |
+| `MAIL_USERNAME` / `MAIL_PASSWORD` | `(empty)` | SMTP credentials |
+| `REMINDER_CRON` | `0 0 8 * * *` | Schedule for 24-hour event reminders |
+| `SQL_INIT_MODE` | `never` | Set to `always` to load `data.sql` sample data |
+
+## Testing
 
 ```bash
 mvn test
 ```
 
----
+The suite contains 44 tests across security, workflow and unit layers:
 
-**Made by Debashrita Mandal**
+| Suite | Focus |
+| :--- | :--- |
+| **Phase 1** | Security and authentication |
+| **Phase 2** | Club and event CRUD |
+| **Phase 3** | Discovery and registration |
+| **Phase 4** | Approval, attendance and completion |
+| **Phase 5** | Certificates and QR verification |
+| **Phase 6** | Dashboards, reports and notifications |
+| **Phase 7** | Exception handling and security |
+| **Phase 8** | Club updates and CSV security |
+| **Unit tests** | Registration rules, certificate eligibility and ownership checks |
+
+## Deployment on Railway
+
+1. Create a Railway project and add a MySQL service.
+2. Add this repository as a service; Railway builds it with Maven.
+3. Set the [required environment variables](#required-in-production-railway), using the MySQL service's connection details.
+4. Set `APP_BASE_URL` to the public Railway URL so certificate QR codes point to the live `/verify` page.
+5. The app reads Railway's `PORT` automatically.
+
+**Note on uploads:** posters, logos and signatures are written to `UPLOAD_DIR` on the container's filesystem. Attach a Railway volume and point `UPLOAD_DIR` at it so uploaded files survive redeploys.
+
+## Roadmap
+
+Planned improvements (not yet implemented):
+
+- Volunteer-hours tracking and a per-student total on the dashboard
+- Volunteer profile with skills, interests and availability
+- Waitlist with automatic promotion when a seat opens
+- Post-event feedback and ratings
+- Excel export alongside CSV
+- Email and calendar (`.ics`) reminders
+
+## Contributing
+
+1. Fork the repository and create a feature branch (`git checkout -b feature/your-feature`).
+2. Make your change and add or update tests.
+3. Run `mvn test` and make sure everything passes.
+4. Open a pull request describing what changed and why.
+
+<!-- TODO: add team members, college guide/mentor and license here -->
+
+<div align="center">
+
+Built for Bengal College of Engineering & Technology (BCET), Durgapur
+
+</div>
