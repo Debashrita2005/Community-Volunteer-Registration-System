@@ -5,6 +5,7 @@ package com.bcet.club.entity;
  */
 public enum Department {
     CSE("Computer Science & Engineering (CSE)"),
+    CSE_AIML("Computer Science Engineering (AI & ML)"),
     IT("Information Technology (IT)"),
     ECE("Electronics & Communication (ECE)"),
     EE("Electrical Engineering (EE)"),
